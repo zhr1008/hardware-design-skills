@@ -1,5 +1,17 @@
 # 确定性工程验算
 
+## 圆形安装台阶与成品孔
+
+对单个圆形自由配合，分别输入成品孔和台阶直径的实际上下限，以及图纸要求的最小直径间隙。下例以毫米计算最差间隙 0.10 mm。
+
+```text
+python scripts/engineering_checks.py evaluate --check mount-fit --assume-model single_round_clearance_fit --bounded --input hole_min_mm=3.55 --input hole_max_mm=3.65 --input boss_min_mm=3.35 --input boss_max_mm=3.45 --input min_gap_mm=0.10
+```
+
+下界取最小孔减最大台阶，上界取最大孔减最小台阶。区间全部低于要求时判冲突，跨限时须证明角点可达才能判失败。只有标称值时可把上下限填为标称值并省略 `--bounded`，结果保留名义差值，实物配合待证。板厚、多个定位孔的位置度、安装高度、焊接与过盈工艺另核。
+
+## 通用计算入口
+
 从 hardware 技能目录执行 `python -X utf8 scripts/engineering_checks.py evaluate --help`。既有 ADC/PDN 与工程核验子命令继续分别使用 [工程预算](engineering-budgets.md) 和 [工程核验](engineering-verification.md)。以下模型共用一个入口，以标准库计算。
 
 **单点任务**可直接传参数。例如 1000 个同任务、相互独立的样本零失效，在单侧 95% 置信度下核目标概率 0.003。

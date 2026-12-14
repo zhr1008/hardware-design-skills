@@ -1,0 +1,131 @@
+{
+  "schema": "hardware-coupled-v1",
+  "id": "SYN-LINEAR",
+  "revision": "00",
+  "variant": "bench",
+  "intent": "三路电位输入，两个带宽不同的接收器共同工作",
+  "inputs": {
+    "A": {
+      "source_ohm": 5600,
+      "range_v": [
+        0.5,
+        1.5
+      ],
+      "budget_a": 0.000008
+    },
+    "B": {
+      "source_ohm": 4700,
+      "range_v": [
+        0.5,
+        1.5
+      ],
+      "budget_a": 0.000012
+    },
+    "C": {
+      "source_ohm": 100,
+      "range_v": [
+        1.35,
+        1.45
+      ],
+      "budget_a": 0.00015,
+      "role": "reference"
+    }
+  },
+  "receivers": {
+    "M": {
+      "resistance_ohm": 330000,
+      "capacitance_f": 1.8e-10,
+      "pass_hz": 250,
+      "max_loss_db": 1,
+      "stop_hz": 18000,
+      "min_rejection_db": 35,
+      "settling_s": 0.005,
+      "max_residual_v": 0.01,
+      "dc_error_v": 0.025
+    },
+    "N": {
+      "resistance_ohm": 330000,
+      "capacitance_f": 1.8e-10,
+      "pass_hz": 60,
+      "max_loss_db": 1,
+      "stop_hz": 4500,
+      "min_rejection_db": 29,
+      "settling_s": 0.018,
+      "max_residual_v": 0.01,
+      "dc_error_v": 0.025
+    }
+  },
+  "calibration": [
+    {
+      "A": 0.5,
+      "B": 0.5,
+      "C": 1.35,
+      "M": 1.35,
+      "N": 0.5
+    },
+    {
+      "A": 0.5,
+      "B": 0.5,
+      "C": 1.45,
+      "M": 1.45,
+      "N": 0.5
+    },
+    {
+      "A": 0.5,
+      "B": 1.5,
+      "C": 1.35,
+      "M": 0.85,
+      "N": 1.25
+    },
+    {
+      "A": 0.5,
+      "B": 1.5,
+      "C": 1.45,
+      "M": 0.95,
+      "N": 1.25
+    },
+    {
+      "A": 1.5,
+      "B": 0.5,
+      "C": 1.35,
+      "M": 1.85,
+      "N": 0.75
+    },
+    {
+      "A": 1.5,
+      "B": 0.5,
+      "C": 1.45,
+      "M": 1.95,
+      "N": 0.75
+    },
+    {
+      "A": 1.5,
+      "B": 1.5,
+      "C": 1.35,
+      "M": 1.35,
+      "N": 1.5
+    },
+    {
+      "A": 1.5,
+      "B": 1.5,
+      "C": 1.45,
+      "M": 1.45,
+      "N": 1.5
+    }
+  ],
+  "window_v": [
+    0.1,
+    3
+  ],
+  "supply": {
+    "net": "VCC",
+    "v": 5,
+    "headroom_v": 0.15,
+    "max_drive_a": 0.0025
+  },
+  "r_tol": 0.001,
+  "c_tol": 0.03,
+  "max_active_units": 8,
+  "bench_headers": true,
+  "input_kind": "example"
+}

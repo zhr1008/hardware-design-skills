@@ -1,6 +1,6 @@
 # 本地逐页 OCR 检索
 
-从仓库根目录运行。`--library` 指向仓库外的本地索引目录，目录由使用者用有权处理的文件建立。查询用 Python 标准库读取索引和逐页文字。
+从仓库根目录运行，或使用脚本的绝对路径。`--library` 指定本地索引目录，目录由使用者用有权处理的文件建立。技能目录有 `assets/ocr-books/manifest.json` 时，省略参数可直接用该目录。查询用 Python 标准库读取索引和逐页文字。
 
 ```powershell
 python -X utf8 skills/hardware/scripts/ocr_books.py --library ../my-ocr-index status
@@ -19,6 +19,6 @@ $sourceHash = (Get-FileHash -LiteralPath ../materials/manual.pdf -Algorithm SHA2
 python -X utf8 skills/hardware/scripts/pack_mineru_book.py --output ../my-ocr-index --id SAMPLE_MANUAL --title "示例手册" --edition "第 1 版" --source-sha256 $sourceHash --pdf-pages 30 ../materials/middle.json
 ```
 
-此命令写入 `manifest.json` 与 `<id>.jsonl.gz`。已有的本机 v1 索引也可通过目录路径直接读取。`manifest.json` 的 `schema_version` 为 1，`books` 内记录 `id`、`title`、`edition`、`source_sha256`、`pdf_pages`、`pages_file` 和 `ocr_engine`。压缩文件每行保存一个对象，内含 `pdf_page`、`printed_page` 和 `text`。无法确认的印刷页设为 `null`。
+此命令写入 `manifest.json` 与 `<id>.jsonl.gz`。已有本机 v1 索引沿用清单中对应的文件名，包括中文文件名。`manifest.json` 的 `schema_version` 为 1，`books` 内记录 `id`、`title`、`edition`、`source_sha256`、`pdf_pages`、`pages_file` 和 `ocr_engine`。压缩文件每行保存一个对象，内含 `pdf_page`、`printed_page` 和 `text`。无法确认的印刷页设为 `null`。
 
 在本地数据目录保管原件、OCR 全文和索引。引用时按相同版次回查公式、表格、单位和页码。

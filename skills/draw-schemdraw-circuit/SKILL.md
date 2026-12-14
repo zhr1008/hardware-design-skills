@@ -5,7 +5,13 @@ description: Convert a plain-language electrical or electronic circuit descripti
 
 # Draw a Schemdraw Circuit
 
+对由[端口综合](../hardware/references/port-synthesis.md)派来的功能图，沿用同一份实体脚号、分件、电源、信号方向和显式支路。既定接线快速制图仍直接执行，切勿重推拓扑。
+
+给定接线继续直接绘制。要求可编辑原理图、物理引脚或联动 PCB 时，由[工程设计入口](../hardware/references/design-realization.md)调用 `graph_drawing.py` 分配信号链、分流支路、多单元器件与接口，再经原生后端导出并审图。图像、坐标和连接真值分开验收。
+
 Create both a maintainable Python source file and a rendered circuit image. Interpret the user's prose yourself; do not build a generic natural-language parser.
+
+已提供 `hardware-work-v1` 且请求生成相应电路时，按[工作态出图](../hardware/references/working-design-loop.md)核实通过的候选和连接表，调用 `prototype --draw`。其余给定接线继续直绘。渲染后核端子坐标与接点，独立功能图不代替原生网络检查。
 
 ## Workflow
 

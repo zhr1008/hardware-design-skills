@@ -1,0 +1,921 @@
+{
+  "version": 1,
+  "phases": {
+    "plan": {
+      "owner": "plan-electronic-product",
+      "action": "按场景拆解必须、可调与未知，分配预算和接口所有人",
+      "output": "规格、约束、至少两条可行路线与排除条件",
+      "return_to": "约束互斥时回到系统分配，先解会改变架构的缺项。"
+    },
+    "design": {
+      "owner": "hardware-solution",
+      "action": "从端口到接收端比较最小方案与升级方案",
+      "output": "参数、拓扑、连接、误差与可测试性",
+      "return_to": "简单方案已满足实测与裕量就停止加料，反例决定改参数还是换架构。"
+    },
+    "review": {
+      "owner": "hardware-design-review",
+      "action": "先碰最高后果的隐藏假设，独立读回同版实际对象",
+      "output": "定位、证据、最小反例、影响和关闭方法",
+      "return_to": "缺工件保留待证，找到矛盾定位源头，未报告异常不能推整板合格。"
+    },
+    "eco": {
+      "owner": "hardware-solution",
+      "action": "冻结不变项，按变体比较改前改后，多域差异取并集",
+      "output": "受影响对象、变体、工件和重验清单",
+      "return_to": "把差异送入 impact，撤销受影响的旧结论，同时保留未受影响的证据。"
+    },
+    "verify": {
+      "owner": "hardware-design-review",
+      "action": "把阈值、参考平面、模型有效域和测量误差对齐",
+      "output": "手算、模型或实测的独立对照及剩余风险",
+      "return_to": "不符先查单位、测点和激励，再修模型；不能调宽指标凑通过。"
+    },
+    "bringup": {
+      "owner": "hardware-design-review",
+      "action": "先排测量伪影，再保留至少两种物理原因及相反预言",
+      "output": "单变量对照、预期分叉、回退与停止条件",
+      "return_to": "先做低风险高信息量验证，危险故障停止加电，根因回到对应电路、布局或固件。"
+    },
+    "release": {
+      "owner": "manage-pcba-program",
+      "action": "按裸板、装配和量产分清冻结边界，核同版证据与签核",
+      "output": "真实工件回读、未决项、签核和版本指纹",
+      "return_to": "冲突回源修复并重出全部受影响文件。缺证不予正式放行，上传和操作另授权。"
+    }
+  },
+  "topics": {
+    "architecture": {
+      "theme": "architecture",
+      "keywords": [
+        "规格",
+        "需求",
+        "架构",
+        "可行性",
+        "整机",
+        "产品定义",
+        "成本目标"
+      ],
+      "owner": "plan-electronic-product",
+      "base": "接口与故障后果分配到单板，保留可测边界",
+      "alternate": "按电源、地、热和失效域拆板，计入连接和制造代价",
+      "challenge": "同时施加极限负载与启动时序，若共享资源重复分配，回到预算所有人重拆。",
+      "receiver": "hardware-solution",
+      "close": "需求、模式、供电域、接口、限值、责任人及待定项",
+      "search": "需求分解"
+    },
+    "analog": {
+      "theme": "analog",
+      "keywords": [
+        "运放",
+        "跟随器",
+        "放大器",
+        "AFE",
+        "差分采样",
+        "精密测量",
+        "输入缓冲"
+      ],
+      "owner": "design-and-review-circuit",
+      "base": "无源调理，在最坏源阻和输入电流下核误差",
+      "alternate": "缓冲或差分驱动，换取低源阻并付出失调、噪声和稳定性代价",
+      "challenge": "最大负载电容下做小信号阶跃并换探头。若振铃跟负载变化，回查环路及隔离网络，勿机械并联 RC。",
+      "receiver": "hardware-design-review",
+      "close": "共模、摆幅、噪声、负载与稳定性边界",
+      "search": "容性负载",
+      "extra": [
+        [
+          "theory",
+          "LIBD3F1DB5447640381",
+          221,
+          "核输出阻抗和容性负载如何额外引入极点。"
+        ]
+      ]
+    },
+    "filters": {
+      "theme": "filters",
+      "keywords": [
+        "滤波",
+        "抗混叠",
+        "赛伦",
+        "Sallen",
+        "低通",
+        "MFB"
+      ],
+      "owner": "design-and-review-circuit",
+      "base": "先以无源 RC 对照通带和阻带",
+      "alternate": "比较单位增益 Sallen–Key 与 MFB，核噪声增益、元件敏感度、极性和余量",
+      "challenge": "换有限增益带宽模型，在预期源阻、输出负载和极差下扫频，检查阻带回升和采样阶跃。",
+      "receiver": "hardware-design-review",
+      "close": "传递函数、通阻带与载入后的误差",
+      "search": "Sallen-Key",
+      "extra": [
+        [
+          "design",
+          "LIBA56469486BFACE53",
+          280,
+          "图 20-16。C1 接地，C2 返回输出。按此接法复核单位增益二阶传函。"
+        ]
+      ]
+    },
+    "conversion": {
+      "theme": "conversion",
+      "keywords": [
+        "ADC",
+        "SAR",
+        "采集窗",
+        "采样电路",
+        "采样前端",
+        "采样板",
+        "模数转换",
+        "多路采集"
+      ],
+      "owner": "design-and-review-circuit",
+      "base": "保留 RC 并拉长采集窗，核吞吐与阶跃残差",
+      "alternate": "低阻缓冲加局部电荷桶，隔离抗混叠与回踢，另核基准驱动",
+      "challenge": "交替满量程与同一电平，分别改变采集时间和通道顺序。残差不随采集窗下降时查参考端、地与钳位。",
+      "receiver": "embedded-firmware-design",
+      "close": "接收引脚、源阻上界、窗口、通道顺序和基准瞬态",
+      "search": "采样保持"
+    },
+    "power": {
+      "theme": "power",
+      "keywords": [
+        "开关电源",
+        "稳压",
+        "电源树",
+        "Buck",
+        "LDO",
+        "Boost",
+        "DC/DC",
+        "DCDC",
+        "环路",
+        "电源设计"
+      ],
+      "owner": "design-and-review-circuit",
+      "base": "从最低输入、最大负载和允许温升比较线性稳压或单级变换",
+      "alternate": "级联预稳压与本地稳压，单列效率、启动余量和交互阻抗",
+      "challenge": "在最小与最大有效电容、空载到满载、掉电重试下核瞬态和环路，若饱和先重选功率级。",
+      "receiver": "pcb-layout-review",
+      "close": "电源树、效率、补偿、热与故障预算",
+      "search": "环路稳定",
+      "extra": [
+        [
+          "practice",
+          "LIB5B32175F25F12BF4",
+          2,
+          "比较电源层与回流层位置，定位换流回路。"
+        ]
+      ]
+    },
+    "pdn": {
+      "theme": "pdn",
+      "keywords": [
+        "PDN",
+        "去耦",
+        "反谐振",
+        "电源完整性",
+        "电源纹波",
+        "地弹",
+        "掉压"
+      ],
+      "owner": "pcb-layout-review",
+      "base": "按动态压降分配阻抗预算，先压缩热回路和安装电感",
+      "alternate": "按负载频谱调整局部储能与阻尼，核偏压后有效容量",
+      "challenge": "同一负载脚比较近端短地与长地测量。扫频曲线和真实负载阶跃交叉核对，定位峰值来源。",
+      "receiver": "hardware-design-review",
+      "close": "频段、目标阻抗、有效容量与测点",
+      "search": "反谐振"
+    },
+    "power-path": {
+      "theme": "power-path",
+      "keywords": [
+        "MOSFET",
+        "热插拔",
+        "分流器",
+        "驱动桥",
+        "大电流",
+        "电机",
+        "电池",
+        "炸管",
+        "半桥",
+        "功率级",
+        "分流电阻"
+      ],
+      "owner": "design-and-review-circuit",
+      "base": "先按全路径电阻和寄生量分解总压降及故障能量",
+      "alternate": "比较并联路径或改接触形式，计入均流、连接和定位公差",
+      "challenge": "对照异常相与正常相，按同参考点核时差、栅源和母线瞬态。热稳态分段四线量压降，区分接触与铜损。",
+      "receiver": "pcb-layout-review",
+      "close": "换流路径、采样点、瞬态与热态边界",
+      "search": "开关损耗",
+      "extra": [
+        [
+          "design",
+          "LIB25B949C3FD903BCD",
+          57,
+          "对照分流采样增益、偏置、ADC 输入和共模约束。"
+        ]
+      ]
+    },
+    "protection": {
+      "theme": "protection",
+      "keywords": [
+        "隔离",
+        "安规",
+        "浪涌",
+        "反接",
+        "反灌",
+        "ESD",
+        "TVS",
+        "CAN",
+        "RS-485",
+        "RS485",
+        "高压"
+      ],
+      "owner": "design-and-review-circuit",
+      "base": "接口就近泄放并限制残余应力，确认回流闭合与误接后果",
+      "alternate": "改用隔离电源及信号域，重新分配耐压、间距、寄生耦合和传播延时",
+      "challenge": "沿连接器到钳位再到回流终点逐段核压。比较掉电、反接、共模越界和单点故障，材料或标准不明不能签核。",
+      "receiver": "altium-pcb-review",
+      "close": "工作电压、残压、故障通路、绝缘与恢复条件",
+      "search": "静电放电"
+    },
+    "si": {
+      "theme": "si",
+      "keywords": [
+        "高速",
+        "串扰",
+        "端接",
+        "传输线",
+        "时钟",
+        "DDR",
+        "SPI",
+        "USB",
+        "Ethernet",
+        "以太网",
+        "CAN",
+        "RS485",
+        "RS-485",
+        "眼图",
+        "回流"
+      ],
+      "owner": "pcb-layout-review",
+      "base": "按实际边沿与拓扑压缩支线，维持连续参考",
+      "alternate": "对照源端或远端端接，核直流负载、方向与驱动强度",
+      "challenge": "在接收引脚测时钟与数据。保持码率不变只改边沿或支线，分离反射、串扰与采样时序。",
+      "receiver": "hardware-design-review",
+      "close": "拓扑、飞行时间、建立保持与回流证据",
+      "search": "阻抗匹配"
+    },
+    "layout": {
+      "theme": "layout",
+      "keywords": [
+        "PCB",
+        "Layout",
+        "叠层",
+        "铺铜",
+        "过孔",
+        "跨层",
+        "布线",
+        "回流",
+        "层改",
+        "板框"
+      ],
+      "owner": "pcb-layout-review",
+      "base": "缩短关键通路并保证相邻完整参考面",
+      "alternate": "必要换层时设计就近回流转换，核板厂叠层、公差和过孔代价",
+      "challenge": "叠加走线、平面开槽和换层位置，沿真实返回电流逐段找绕行，再核同版制造输出。",
+      "receiver": "hardware-design-review",
+      "close": "约束、回流、间距及真实对象定位",
+      "search": "参考平面"
+    },
+    "emc": {
+      "theme": "emc",
+      "keywords": [
+        "EMC",
+        "EMI",
+        "EFT",
+        "辐射",
+        "静电",
+        "屏蔽",
+        "共模",
+        "传导骚扰"
+      ],
+      "owner": "hardware-design-review",
+      "base": "先压缩噪声源与回路面积",
+      "alternate": "证实耦合路径后再比较阻尼、滤波或屏蔽搭接",
+      "challenge": "固定负载和线束姿态，分别改变开关边沿与共模通路。近场和端口测量分开，预扫不替代正式试验。",
+      "receiver": "pcb-layout-review",
+      "close": "噪声源、耦合路径、受扰体及对照谱线",
+      "search": "共模电流"
+    },
+    "thermal": {
+      "theme": "thermal",
+      "keywords": [
+        "散热",
+        "降额",
+        "温升",
+        "热点",
+        "热阻",
+        "结温",
+        "导热",
+        "过热",
+        "热设计"
+      ],
+      "owner": "hardware-design-review",
+      "base": "先核最坏耗散和局部热路，在实际板况测热点",
+      "alternate": "比较换封装、降损及机壳导热，复核接触压力和垫片公差",
+      "challenge": "热浸至稳态并比较壳温与损耗。短脉冲按瞬态阻抗和重复占空另核，确认瓶颈后再加散热。",
+      "receiver": "hardware-solution",
+      "close": "环境、温度上界、稳态与瞬态热证据",
+      "search": "瞬态热阻"
+    },
+    "mcu": {
+      "theme": "mcu",
+      "keywords": [
+        "启动",
+        "引脚复用",
+        "固件",
+        "复位",
+        "MCU",
+        "SoC",
+        "FPGA",
+        "看门狗",
+        "SPI",
+        "掉电",
+        "棕断",
+        "时序"
+      ],
+      "owner": "embedded-firmware-design",
+      "base": "明确复位到接管前的硬件默认态与供电顺序",
+      "alternate": "调整引脚、上拉或复位监控，再核启动模式和调试口",
+      "challenge": "对照慢升电源、棕断复位与正常复位。将电源、复位、时钟、第一条固件标记放在同一时基，先定位断点。",
+      "receiver": "design-and-review-circuit",
+      "close": "电平域、引脚表、时序与固件接管点",
+      "search": "上电复位"
+    },
+    "open-drain": {
+      "theme": "open-drain",
+      "keywords": [
+        "I2C",
+        "I²C",
+        "开漏",
+        "上拉窗口",
+        "两线总线"
+      ],
+      "owner": "design-and-review-circuit",
+      "base": "保留单段并按总电容与最弱灌电流选上拉",
+      "alternate": "降低速率、分段或加缓冲，重新核电平和双向传播",
+      "challenge": "最远端同时核高低电平、30%–70% 上升时间和掉电反灌。考虑并联上拉和探头附加电容。",
+      "receiver": "embedded-firmware-design",
+      "close": "拉低与上升沿窗口、器件保证值和时钟配置",
+      "search": "I2C"
+    },
+    "substitution": {
+      "theme": "substitution",
+      "keywords": [
+        "国产",
+        "替换",
+        "替代",
+        "降本",
+        "料号",
+        "销售渠道",
+        "国内渠道",
+        "现货",
+        "选型",
+        "缺货",
+        "二供",
+        "停产",
+        "改料",
+        "供应链"
+      ],
+      "owner": "component-sourcing",
+      "base": "先比较同封装同脚位的有保障候选",
+      "alternate": "跨封装或需改参数时独立建 ECO，保留已核原料回退",
+      "challenge": "对照两份原厂图的观察方向、每脚功能、焊盘中心和禁布。重验最坏工况、资格、品牌、渠道和库存，不能从局部重叠推同脚。",
+      "receiver": "qualify-pcba-sourcing",
+      "close": "完整订购号、差异、品牌依据、可采购量、时点和重验对象",
+      "search": "替代料"
+    },
+    "simulation": {
+      "theme": "simulation",
+      "keywords": [
+        "SPICE",
+        "仿真",
+        "扫频",
+        "宏模型",
+        "S参数",
+        "S 参数"
+      ],
+      "owner": "design-and-review-circuit",
+      "base": "用独立手算给预期范围，再建最小电路",
+      "alternate": "引入厂商模型、寄生和容差，比较变化来源",
+      "challenge": "减小步长、改变初值，并用另一方法核对关键点。模型超出适用区回到实验，保留网表、版本和原始量测。",
+      "receiver": "hardware-design-review",
+      "close": "仿真输入、边界、收敛性及独立对照",
+      "search": "仿真模型"
+    },
+    "bench": {
+      "theme": "bench",
+      "keywords": [
+        "排障",
+        "调试",
+        "故障",
+        "测量",
+        "波形",
+        "示波器",
+        "复现",
+        "联调",
+        "bring-up",
+        "炸管"
+      ],
+      "owner": "hardware-design-review",
+      "base": "保留原始现象和时间轴，先排探头、带宽与参考地伪影",
+      "alternate": "再按供电、控制、负载分支区分真实故障",
+      "challenge": "先换测法保持被测件不变，再单独改变一项激励。只保留能区分竞争假设的实验，带能操作单独授权。",
+      "receiver": "hardware-solution",
+      "close": "测点、工况、仪器配置、原始证据和根因判别",
+      "search": "测量误差"
+    },
+    "manufacturing": {
+      "theme": "manufacturing",
+      "keywords": [
+        "投板",
+        "制造",
+        "钢网",
+        "装配",
+        "Gerber",
+        "贴片",
+        "DFM",
+        "DFT",
+        "首件",
+        "交付包",
+        "放行",
+        "BOM"
+      ],
+      "owner": "release-pcba-fabrication",
+      "base": "核同版裸板叠层、孔铜、阻焊、网表和测试可达性",
+      "alternate": "按装配范围追加 BOM、CPL、极性、钢网、工艺和首件",
+      "challenge": "独立回读输出包，抽核不对称封装的一脚、坐标与面别。裸板不背负 SMT 门禁，装配不能省首件证据。",
+      "receiver": "manage-pcba-program",
+      "close": "版次、变体、文件摘要、工厂能力和例外批准",
+      "search": "可制造性"
+    },
+    "rf": {
+      "theme": "si",
+      "keywords": [
+        "射频",
+        "天线",
+        "射频前端",
+        "RF",
+        "WiFi",
+        "Wi-Fi",
+        "蓝牙",
+        "BLE",
+        "Zigbee",
+        "射频匹配"
+      ],
+      "owner": "pcb-layout-review",
+      "base": "先复核原厂参考叠层、馈线、匹配和天线净空",
+      "alternate": "换板材、地尺寸或外壳后重设匹配，保留可调网络",
+      "challenge": "带壳与裸板同参考面校准再比 S11、效率与接收灵敏度。先排馈线与夹具，不从驻波单独推断辐射效率。",
+      "receiver": "hardware-design-review",
+      "close": "频段、匹配、参考面、辐射和去嵌条件",
+      "search": "阻抗匹配",
+      "extra": [
+        [
+          "theory",
+          "LIB5CC26620D06D76B1",
+          210,
+          "区分小信号共轭匹配与功率级的负载线目标。"
+        ]
+      ]
+    },
+    "mechanical": {
+      "theme": "layout",
+      "keywords": [
+        "板壳",
+        "外壳",
+        "机械间隙",
+        "导热垫",
+        "检修行程",
+        "安装孔",
+        "干涉",
+        "堆叠",
+        "机壳",
+        "装配间隙",
+        "支柱",
+        "台阶",
+        "定位孔",
+        "结构热"
+      ],
+      "owner": "hardware-solution",
+      "base": "先核成品孔和定位台阶的实际直径及位置度",
+      "alternate": "调整孔、柱或基准，再核爬电、散热压缩量和线束转向",
+      "challenge": "独立重开装配，按最大实体和最小孔径复核。静态能放入仍要检查插拔、紧固顺序和检修行程。",
+      "receiver": "pcb-layout-review",
+      "close": "实体、基准、极差、接触和动态路径",
+      "search": "安装孔",
+      "extra": [
+        [
+          "design",
+          "LIB5413E51D58056400",
+          125,
+          "从机械安装、安装孔和装配高度识别约束。"
+        ]
+      ]
+    },
+    "wiring": {
+      "theme": "emc",
+      "keywords": [
+        "接线图",
+        "接线表",
+        "线束",
+        "WirDoc",
+        "线对板",
+        "端子表",
+        "压接",
+        "针座"
+      ],
+      "owner": "hardware-solution",
+      "base": "先分概念互连、工位图和制线表，冻结设备、端面和针孔方向",
+      "alternate": "直接插接、分支压接、铜排或导线分型，裁线与端点独立",
+      "challenge": "按每线两端、空端方案、满配端子与实际用量复核。独立回读原生线号、端子属性，绑定导出图检查遮挡交叉。",
+      "receiver": "altium-schematic-review",
+      "close": "接线图、两端对照、空端处理和导出摘要",
+      "search": "线缆",
+      "extra": [
+        [
+          "practice",
+          "LIBD30CFFC395AB1628",
+          112,
+          "核线缆与开关电源布局的耦合，图纸应标关键走向和参考。"
+        ]
+      ]
+    },
+    "library": {
+      "theme": "substitution",
+      "keywords": [
+        "建库",
+        "元件库",
+        "器件库",
+        "封装库",
+        "白模",
+        "模型颜色",
+        "3D模型",
+        "3D 模型",
+        "STEP",
+        "PcbLib",
+        "SchLib",
+        "IntLib"
+      ],
+      "owner": "altium-library",
+      "base": "按精确料号核原厂图纸与现成立创模型，优先复用",
+      "alternate": "有据修正方向、原点、实体或表面样式，缺可靠来源才评估自建",
+      "challenge": "比较源 STEP、库嵌件、板上 Body 和交付实体的几何、面色与覆盖色。原件、导出、视口分开验收，旧件全量回读。",
+      "receiver": "altium-pcb-review",
+      "close": "身份、引脚焊盘、原生链接、独立几何和颜色证据",
+      "search": "封装设计",
+      "extra": [
+        [
+          "design",
+          "LIB5413E51D58056400",
+          125,
+          "把器件真实机械空间、限高和装配限制带到库件检查。"
+        ]
+      ]
+    },
+    "reliability": {
+      "theme": "bench",
+      "keywords": [
+        "失效分析",
+        "可靠性",
+        "FMEA",
+        "老化",
+        "寿命",
+        "失效率",
+        "单点故障",
+        "耐久"
+      ],
+      "owner": "hardware-design-review",
+      "base": "先按任务剖面和后果拆分故障，追到安全状态",
+      "alternate": "有共同原因时分离保护路径，加入诊断或独立关断",
+      "challenge": "分别核开短路、断供和恢复状态。统计样本须同任务剖面且独立，零失效不能证明零风险。",
+      "receiver": "plan-electronic-product",
+      "close": "失效传播、诊断覆盖、任务剖面和残余风险",
+      "search": "失效模式",
+      "extra": [
+        [
+          "theory",
+          "LIB1CF567BEE4AD4D6E",
+          99,
+          "把失效事件、故障状态及可检出手段分开。"
+        ]
+      ]
+    }
+  },
+  "references": [
+    {
+      "name": "TIPD173",
+      "id": "tidrau9a",
+      "page": 1,
+      "topics": [
+        "analog",
+        "filters",
+        "conversion",
+        "simulation"
+      ],
+      "action": "原理图第 1 页与 BOM 核驱动、基准链和输入 RC。第 2 页是备选基准，不能合并成同一配置。",
+      "url": "https://www.ti.com/tool/TIPD173",
+      "file": "https://www.ti.com/lit/df/tidrau9a/tidrau9a.pdf",
+      "sha256": "7b1935707cdefde5d087053f3312eaef0b726938ffdbcc92588efed25df30df1"
+    },
+    {
+      "name": "TIPD173",
+      "id": "tidrav0a",
+      "page": 1,
+      "topics": [
+        "substitution",
+        "library",
+        "manufacturing"
+      ],
+      "action": "按位号比对原理图与 BOM，重新核器件分档及现货。",
+      "url": "https://www.ti.com/tool/TIPD173",
+      "file": "https://www.ti.com/lit/df/tidrav0a/tidrav0a.pdf",
+      "sha256": "0caee12e86a4bd101cddece89557a8775a9305f44ca7a4069206c8038bed5467"
+    },
+    {
+      "name": "TIDA-00731",
+      "id": "tidrhh9a",
+      "page": 2,
+      "topics": [
+        "si",
+        "protection",
+        "wiring"
+      ],
+      "action": "同一板上有多组对照。按支路识别 TVS、串联器件与回流，不叠加所有选件。",
+      "url": "https://www.ti.com/tool/TIDA-00731",
+      "file": "https://www.ti.com/lit/df/tidrhh9a/tidrhh9a.pdf",
+      "sha256": "50d01a71445ea65be1b212766a5b006fd71af2158910f762a176005d994cbfbd"
+    },
+    {
+      "name": "TIDA-00731",
+      "id": "tiduas1b",
+      "page": 1,
+      "topics": [
+        "emc",
+        "bench",
+        "reliability"
+      ],
+      "action": "按受扰对象、脉冲类型和测试配置复核结果，只迁移方法。",
+      "url": "https://www.ti.com/tool/TIDA-00731",
+      "file": "https://www.ti.com/lit/ug/tiduas1b/tiduas1b.pdf",
+      "sha256": "c2b7da3999ef9a4f4608f218abcacfcd39d00cd676d0b1fd4a8b1349e77654da"
+    },
+    {
+      "name": "TIDA-00913",
+      "id": "tidroj7",
+      "page": 2,
+      "topics": [
+        "power-path",
+        "thermal"
+      ],
+      "action": "原理图第 2 页比较三相 INA240 的采样与参考连接。另核实际 PWM、共模和散热。",
+      "url": "https://www.ti.com/tool/TIDA-00913",
+      "file": "https://www.ti.com/lit/df/tidroj7/tidroj7.pdf",
+      "sha256": "7b19e8f28b53d78352aa2576b9625dea5ec20bbc3481e4945723937bcb0506ae"
+    },
+    {
+      "name": "PMP15039",
+      "id": "tidrwf7",
+      "page": 1,
+      "topics": [
+        "power",
+        "pdn",
+        "architecture"
+      ],
+      "action": "追踪两级变换与负载分配。需重新核输入瞬态、负载和热预算。",
+      "url": "https://www.ti.com/tool/PMP15039",
+      "file": "https://www.ti.com/lit/df/tidrwf7/tidrwf7.pdf",
+      "sha256": "eada68320426f02f08c296f14ab79a906f0ef7ec0b05d31fbfee17082f648d7c"
+    },
+    {
+      "name": "TIDA-01487",
+      "id": "tidudb5a",
+      "page": 6,
+      "topics": [
+        "protection",
+        "mcu"
+      ],
+      "action": "对照隔离 CAN 中继的传播时延链，不能用来证明任意收发器互换。",
+      "url": "https://www.ti.com/tool/TIDA-01487",
+      "file": "https://www.ti.com/lit/ug/tidudb5a/tidudb5a.pdf",
+      "sha256": "9d433618396faa8fdccd8e7478a11eaa9d7f1521a2f42742eac3882267ca37b8"
+    },
+    {
+      "name": "SWRA640H",
+      "id": "swra640h",
+      "page": 16,
+      "topics": [
+        "rf",
+        "layout",
+        "mechanical"
+      ],
+      "action": "对照芯片、参考板和实际叠层，核阻抗匹配与馈线布局。",
+      "url": "https://www.ti.com/lit/an/swra640h/swra640h.pdf",
+      "file": "https://www.ti.com/lit/an/swra640h/swra640h.pdf",
+      "sha256": "a2fcd2c4cb2074ea4e6eaac63f14c53d50b107d4fa2b2d0e60cfb452837ee6f6"
+    },
+    {
+      "name": "SLVA689A",
+      "id": "slva689a",
+      "page": 3,
+      "topics": [
+        "open-drain"
+      ],
+      "action": "用规定的上升时间定义求拉高上界，在最弱灌电流条件复算下界。",
+      "url": "https://www.ti.com/lit/an/slva689a/slva689a.pdf",
+      "file": "https://www.ti.com/lit/an/slva689a/slva689a.pdf",
+      "sha256": "84da7d3745364e881a72914ca609e93132c356dcc0a0461de483fa27a8669e7b"
+    },
+    {
+      "name": "SLLA272D",
+      "id": "slla272d",
+      "page": 3,
+      "topics": [
+        "si"
+      ],
+      "action": "支线长度以边沿时间和介质传播速度初筛，不能据此宣布整网通过。",
+      "url": "https://www.ti.com/lit/an/slla272d/slla272d.pdf",
+      "file": "https://www.ti.com/lit/an/slla272d/slla272d.pdf",
+      "sha256": "b613117a93a95ff14444710f7d21aa67f70a3e77f6ddd8d4fcda8666477417db"
+    },
+    {
+      "name": "SPRA953D",
+      "id": "spra953d",
+      "page": 8,
+      "topics": [
+        "thermal"
+      ],
+      "action": "核表征参数和测温位置的适用性，不能跨板况套用。",
+      "url": "https://www.ti.com/lit/an/spra953d/spra953d.pdf",
+      "file": "https://www.ti.com/lit/an/spra953d/spra953d.pdf",
+      "sha256": "8ab81b5a351132ae8ab049d984e7cc72f1eb3dd3e4d9d8e063be6fcd841080a9"
+    },
+    {
+      "name": "TI SLVA477C",
+      "id": "slva477b",
+      "page": 2,
+      "topics": [
+        "power",
+        "power-path"
+      ],
+      "action": "第 2–3 页计算电感纹波与峰值，第 5 页核有效输出电容和 ESR。按实际文件修订号 C 引用。",
+      "url": "https://www.ti.com/lit/an/slva477b/slva477b.pdf",
+      "file": "https://www.ti.com/lit/an/slva477b/slva477b.pdf",
+      "sha256": "7997d9374f72a961c337c455b06b3c227d6333732bb13f078783097057f6a969"
+    },
+    {
+      "name": "TI SLVA422A",
+      "id": "slva422a",
+      "page": 2,
+      "topics": [
+        "thermal",
+        "power"
+      ],
+      "action": "式 2 计入 LDO 地脚电流功耗。热测量按相同 PCB 条件核对，勿直接套用热阻。",
+      "url": "https://www.ti.com/lit/an/slva422a/slva422a.pdf",
+      "file": "https://www.ti.com/lit/an/slva422a/slva422a.pdf",
+      "sha256": "805f028bf21d162d120994b664b8d8b4ac7af42e6125eab02da98ed78bd3f427"
+    },
+    {
+      "name": "TI SLVA118A",
+      "id": "slva118a",
+      "page": 4,
+      "topics": [
+        "power",
+        "architecture"
+      ],
+      "action": "核最低输入的压差和功耗上界，注明启动与瞬态条件。",
+      "url": "https://www.ti.com/lit/an/slva118a/slva118a.pdf",
+      "file": "https://www.ti.com/lit/an/slva118a/slva118a.pdf",
+      "sha256": "5cbd179c1dd8a3357f1acf584094f469a8f5ee35acefdf155a410fa79a6ba282"
+    },
+    {
+      "name": "TI TIDUED8",
+      "id": "tidued8",
+      "page": 5,
+      "topics": [
+        "mcu",
+        "si"
+      ],
+      "action": "比较往返延时与有效时钟相位窗口，第 7 页再看返回时钟架构的取舍。",
+      "url": "https://www.ti.com/lit/ug/tidued8/tidued8.pdf",
+      "file": "https://www.ti.com/lit/ug/tidued8/tidued8.pdf",
+      "sha256": "83c83c065dd30bf7db8542a2bcea18917b483963b5840f4a86881a0960d64500"
+    },
+    {
+      "name": "TI INA239 · SPI 时序",
+      "id": "ina239",
+      "page": 7,
+      "topics": [
+        "mcu",
+        "conversion"
+      ],
+      "action": "从 6.6 节分开读取 SCLK 时间、接收端建立与保持。参数仅限对应器件。",
+      "url": "https://www.ti.com/lit/ds/symlink/ina239.pdf",
+      "file": "https://www.ti.com/lit/ds/symlink/ina239.pdf",
+      "sha256": "4e148307c6815a2719386ccbf8845b04f241dc15a77adcc9385cac6bbf947ee0"
+    },
+    {
+      "name": "TI SBAA241",
+      "id": "sbaa241",
+      "page": 1,
+      "topics": [
+        "mcu",
+        "protection"
+      ],
+      "action": "区别正向时钟与反向数据的两次传播，不用收发器标称速率替代时序预算。",
+      "url": "https://www.ti.com/lit/ab/sbaa241/sbaa241.pdf",
+      "file": "https://www.ti.com/lit/ab/sbaa241/sbaa241.pdf",
+      "sha256": "84376fe7ca1b8e8d3e55f57ff396529ce70e1e3f6b6d2d22422358563624cb18"
+    },
+    {
+      "name": "TI TIDUD92",
+      "id": "tidud92",
+      "page": 17,
+      "topics": [
+        "wiring",
+        "power-path"
+      ],
+      "action": "按线束实际导体和负载核线损与补偿边界，不直接照搬连接器和保护规格。",
+      "url": "https://www.ti.com/lit/ug/tidud92/tidud92.pdf",
+      "file": "https://www.ti.com/lit/ug/tidud92/tidud92.pdf",
+      "sha256": "608693d93b6f3866e9728117d1991cd9af1f2d294d6425211543a59ddbba8287"
+    },
+    {
+      "name": "魏德米勒 · 端子试验",
+      "id": "terminal",
+      "page": 36,
+      "topics": [
+        "wiring",
+        "reliability",
+        "substitution"
+      ],
+      "action": "按实际温度和通流极数查端子降额曲线。试验方法介绍不等于任一料号的额定值。",
+      "url": "https://assets.dam.weidmueller.com/assets/api/1ea9acb1-6173-47de-bf7a-92508902d4e2/Original/MB_KC_TERMINAL_BLOCKS_INSIDE_LABORATORY_EN_Web.pdf",
+      "file": "https://assets.dam.weidmueller.com/assets/api/1ea9acb1-6173-47de-bf7a-92508902d4e2/Original/MB_KC_TERMINAL_BLOCKS_INSIDE_LABORATORY_EN_Web.pdf",
+      "sha256": "558b5f450edc76d00cd3461b000ed8c1408e453b9da6ba7165bf1916381760e7"
+    },
+    {
+      "name": "富捷 FRC · FJ-JS-3001 V3.0",
+      "id": "fojan",
+      "page": 5,
+      "topics": [
+        "substitution",
+        "open-drain",
+        "thermal"
+      ],
+      "action": "按封装、阻值档和公差核温度系数、功耗降额。不得替代其他系列或其他制造商的保证值。",
+      "url": "https://atta.szlcsc.com/upload/public/pdf/source/20260709/B4EE044C0739CE7C55D989F6D04C0F9E.pdf",
+      "file": "https://atta.szlcsc.com/upload/public/pdf/source/20260709/B4EE044C0739CE7C55D989F6D04C0F9E.pdf",
+      "sha256": "56042d128202b5f271f463df25503de8ecb937075b7c2c03a512ccf4e0823d31"
+    },
+    {
+      "name": "TI SBOA220B · 光电流跨阻 · 摆幅、带宽与反馈补偿",
+      "id": "sboa220b",
+      "page": 2,
+      "topics": [
+        "analog"
+      ],
+      "action": "按最大输入电容分项重算，不照搬示例的电容合计。",
+      "url": "https://www.ti.com/lit/an/sboa220b/sboa220b.pdf",
+      "file": "https://www.ti.com/lit/an/sboa220b/sboa220b.pdf",
+      "sha256": "7851c9b0f91762e4e5a5b52008f7fdc4dc83462ebffaa1690cbfe76f21c5e318"
+    },
+    {
+      "name": "TI SNOA997A · 反相比较器 · 开漏或推挽双门限",
+      "id": "snoa997a",
+      "page": 2,
+      "topics": [
+        "analog"
+      ],
+      "action": "按输出翻转前两态写 KCL，另核上拉负载、漏电和内部迟滞。",
+      "url": "https://www.ti.com/lit/ab/snoa997a/snoa997a.pdf",
+      "file": "https://www.ti.com/lit/ab/snoa997a/snoa997a.pdf",
+      "sha256": "2e857bd3af5a3f19ca1265f1ebbe2b5c5c259c25f05aea13743466b1ea6e77a4"
+    },
+    {
+      "name": "TI SBOA226 · 单位增益二阶低通 · 极点、Q 与运放初筛",
+      "id": "sboa226",
+      "page": 3,
+      "topics": [
+        "filters"
+      ],
+      "action": "第 2 页传函，第 3 页按实值复算。有限带宽、压摆率与负载需另核。",
+      "url": "https://www.ti.com/lit/an/sboa226/sboa226.pdf",
+      "file": "https://www.ti.com/lit/an/sboa226/sboa226.pdf",
+      "sha256": "226da43388dd28f5a11c028bcd5e600c8b84d2dd8687e316e51b4b65640b282d"
+    }
+  ]
+}

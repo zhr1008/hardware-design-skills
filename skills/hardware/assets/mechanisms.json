@@ -1,0 +1,2477 @@
+{
+  "schema": "hardware-mechanisms-v1",
+  "version": 1,
+  "mechanisms": [
+    {
+      "key": "mux_history",
+      "title": "相邻采样残留",
+      "signals": [
+        [
+          "adc",
+          "scanner",
+          "采样",
+          "采集",
+          "切换",
+          "巡检",
+          "换路",
+          "换通道",
+          "前一路",
+          "上一通道",
+          "多路",
+          "依次读",
+          "通道",
+          "multiplex",
+          "conversion",
+          "channel"
+        ],
+        [
+          "切换",
+          "跳变",
+          "前一",
+          "满量程",
+          "跨量程",
+          "再取",
+          "换路",
+          "切到",
+          "先后",
+          "scan",
+          "switch",
+          "select",
+          "grounded input",
+          "large one",
+          "previous",
+          "轮询",
+          "轮流",
+          "交错",
+          "轮采",
+          "交替",
+          "alternating",
+          "multiplexed",
+          "scanned"
+        ],
+        [
+          "首点",
+          "第一帧",
+          "第一笔",
+          "第一拍",
+          "头一个",
+          "残留",
+          "串扰",
+          "影子",
+          "偏高",
+          "再读",
+          "不回零",
+          "未建立",
+          "first",
+          "second",
+          "residue",
+          "settle",
+          "ghost"
+        ]
+      ],
+      "cause": "前一通道的电荷通过等效源阻进入下一采样窗",
+      "alternative": "参考电压或供电整体偏移",
+      "experiment": "固定被测输入和采集窗，交换前一通道的高低电平",
+      "support": "若偏差随前一电平换向且延长采集窗后衰减，优先查记忆效应",
+      "refute": "前序和窗口都无影响时，看参考、地或固件的通道映射",
+      "needs": "采集窗、等效电容、通道源阻、前序电平和误差限",
+      "pages": [
+        [
+          "LIB5E06CC2FE9E741C7",
+          166
+        ],
+        [
+          "LIB9EB0372415EB67BA",
+          2
+        ],
+        [
+          "LIB5E06CC2FE9E741C7",
+          51
+        ]
+      ],
+      "source": "sbaa531",
+      "reading_role": "method"
+    },
+    {
+      "key": "capacitive_loop",
+      "title": "输出负载改变闭环稳定性",
+      "signals": [
+        [
+          "运放",
+          "放大器",
+          "跟随器",
+          "驱动器",
+          "缓冲",
+          "同轴",
+          "放大级",
+          "buffer",
+          "amplifier",
+          "follower",
+          "op amp",
+          "driver"
+        ],
+        [
+          "长线",
+          "容性",
+          "线缆",
+          "接线",
+          "同轴",
+          "探头",
+          "串阻",
+          "输出端",
+          "电容负载",
+          "cable",
+          "lead",
+          "load capacitance",
+          "capacitive",
+          "probe",
+          "coax"
+        ],
+        [
+          "振铃",
+          "抖动",
+          "波纹",
+          "起伏",
+          "起振",
+          "自激",
+          "振荡",
+          "衰减",
+          "无输入",
+          "ring",
+          "oscillat",
+          "overshoot",
+          "unstable",
+          "damp"
+        ]
+      ],
+      "cause": "额外负载电容与非零输出阻抗引入附加相移",
+      "alternative": "探头回路拾取或反馈节点自身寄生",
+      "experiment": "保持探头不变，离线扫负载电容和隔离电阻，分别看引脚与接收端",
+      "support": "随负载电容改变峰化，串联隔离后驱动端改善，复查建立损失",
+      "refute": "仅改变测量接地就消失时，先排测量伪影",
+      "needs": "输出阻抗、环路增益、反馈取样点、负载和允许建立误差",
+      "pages": [
+        [
+          "LIB2360F12477722866",
+          4
+        ],
+        [
+          "LIB843E43F36F9CDF92",
+          17
+        ],
+        [
+          "LIBA56469486BFACE53",
+          87
+        ]
+      ],
+      "source": "williams",
+      "reading_role": "auxiliary"
+    },
+    {
+      "key": "probe_loop",
+      "title": "测量环路拾取或谐振",
+      "signals": [
+        [
+          "探头",
+          "探棒",
+          "示波器",
+          "测量线",
+          "测量回路",
+          "鳄鱼夹",
+          "地夹",
+          "地尾",
+          "scope",
+          "probe",
+          "oscilloscope",
+          "ground lead"
+        ],
+        [
+          "长地",
+          "地线",
+          "短接",
+          "地夹",
+          "弹簧",
+          "夹子",
+          "转动",
+          "旋转",
+          "环路",
+          "线圈",
+          "loop",
+          "ground spring",
+          "rotate",
+          "strap",
+          "clip",
+          "ground lead",
+          "回线",
+          "回路面积",
+          "短地",
+          "地弹簧",
+          "ground return",
+          "pigtail",
+          "spring ground"
+        ],
+        [
+          "尖刺",
+          "尖峰",
+          "过冲",
+          "振铃",
+          "波纹",
+          "毛刺",
+          "噪声",
+          "ring",
+          "overshoot",
+          "spike",
+          "transient",
+          "noise"
+        ]
+      ],
+      "cause": "探头接地电感和环路耦合改变观测结果",
+      "alternative": "被测节点本身有真实过冲",
+      "experiment": "固定节点和带宽，改用短回路并做同地零信号对照",
+      "support": "零输入仍出现同相尖峰或幅度明显依赖探头方向，支持拾取",
+      "refute": "第二种低扰动测法仍见相同过冲时保留真实异常",
+      "needs": "探头补偿、接地方式、带宽、共模范围及同一测点",
+      "pages": [
+        [
+          "LIB883B9DE45BA637F7",
+          19
+        ]
+      ],
+      "source": "williams",
+      "reading_role": "method"
+    },
+    {
+      "key": "pdn_peak",
+      "title": "多支路电源阻抗峰",
+      "signals": [
+        [
+          "供电",
+          "旁路",
+          "电源",
+          "电容",
+          "容量",
+          "去耦",
+          "pdn",
+          "supply",
+          "bypass",
+          "decoupl",
+          "capacitors"
+        ],
+        [
+          "多种",
+          "不同",
+          "加上",
+          "添",
+          "并联",
+          "越加",
+          "换了",
+          "增加",
+          "加了",
+          "加大",
+          "adding",
+          "more",
+          "parallel",
+          "additional",
+          "combine"
+        ],
+        [
+          "峰",
+          "窄带",
+          "频段",
+          "谐振",
+          "噪声",
+          "频谱",
+          "纹波",
+          "ripple",
+          "peak",
+          "noise",
+          "narrow",
+          "resonan"
+        ]
+      ],
+      "cause": "多支路的容抗与互连感抗抵消造成并联阻抗峰",
+      "alternative": "激励频率或环路增益变化",
+      "experiment": "相同激励下移除一组电容，比较端口阻抗和负载瞬态",
+      "support": "峰位随支路容量或安装电感变化，阻尼会压低尖峰",
+      "refute": "峰值只随负载时钟移动则复查激励和耦合",
+      "needs": "频带、器件偏置、ESR、ESL、安装寄生与负载阶跃",
+      "pages": [
+        [
+          "LIBD7D7AB776638CD79",
+          7
+        ],
+        [
+          "LIB8E4D586FB9DEBA52",
+          32
+        ],
+        [
+          "LIBE12ABB06603EA78C",
+          220
+        ]
+      ],
+      "source": "MT031",
+      "anchor_any": [
+        "电源",
+        "供电",
+        "去耦",
+        "旁路",
+        "电容组",
+        "阻抗峰",
+        "decoupling",
+        "bypass",
+        "power rail",
+        "power bus",
+        "pdn",
+        "supply"
+      ],
+      "reading_role": "auxiliary"
+    },
+    {
+      "key": "shared_resistance",
+      "title": "取样与功率路径共有阻抗",
+      "signals": [
+        [
+          "分流",
+          "采样电阻",
+          "检流",
+          "毫欧",
+          "四线",
+          "shunt",
+          "kelvin",
+          "milliohm",
+          "sense resistor"
+        ],
+        [
+          "螺钉",
+          "接触",
+          "焊耳",
+          "取样",
+          "功率",
+          "电流",
+          "夹紧",
+          "terminal",
+          "load current",
+          "contact",
+          "current path",
+          "sense"
+        ],
+        [
+          "压降",
+          "变化",
+          "漂移",
+          "变大",
+          "偏",
+          "升高",
+          "取样线",
+          "位置",
+          "reading",
+          "pressure",
+          "drop",
+          "drift",
+          "error"
+        ]
+      ],
+      "cause": "取样跨进端子或铜皮的压降",
+      "alternative": "电阻本体自热或放大器偏移",
+      "experiment": "在相同电流和温度下分别读取内侧焊端与远端取样点",
+      "support": "差值与电流近似成比例且随点位变化支持共阻抗",
+      "refute": "位置无影响但随时间升温，则分离温漂与热电势",
+      "needs": "取样点几何、接触电阻、电流、温度及仪器零偏",
+      "pages": [
+        [
+          "LIB8E4D586FB9DEBA52",
+          43
+        ],
+        [
+          "LIB7A70269AF7E75D36",
+          18
+        ]
+      ],
+      "source": "MT031",
+      "anchor_any": [
+        "检流",
+        "毫欧",
+        "分流",
+        "采样电阻",
+        "取样线",
+        "四线",
+        "开尔文",
+        "分流器",
+        "回流阻抗",
+        "shunt",
+        "kelvin",
+        "milliohm",
+        "sense resistor",
+        "sense pair"
+      ],
+      "reading_role": "auxiliary"
+    },
+    {
+      "key": "ratio",
+      "title": "比率参考与激励相关性",
+      "signals": [
+        [
+          "桥式",
+          "桥压",
+          "电桥",
+          "传感桥",
+          "称重",
+          "应变",
+          "桥路",
+          "load cell",
+          "wheatstone",
+          "bridge sensor",
+          "strain gauge"
+        ],
+        [
+          "参考",
+          "同源",
+          "同一",
+          "共用",
+          "激励",
+          "驱动电压",
+          "reference",
+          "excitation",
+          "drive voltage",
+          "same voltage"
+        ],
+        [
+          "电压",
+          "漂",
+          "抵消",
+          "相消",
+          "变化",
+          "误差",
+          "跟着",
+          "比率",
+          "track",
+          "cancel",
+          "variation",
+          "changes",
+          "drift"
+        ]
+      ],
+      "cause": "输入与参考有共同的乘性激励项，比例测量可能抵消",
+      "alternative": "线阻、不同时间常数、传感器非线性与加性偏移不共模",
+      "experiment": "固定载荷同步记录桥端激励、参考脚与原始码，分别做激励小幅扫动与引线压降对照",
+      "support": "输入和参考同比例变化且码近似不变时才支持抵消",
+      "refute": "非比率残差随引线或采集顺序变化，检查四线感测和建立",
+      "needs": "实际桥端与参考脚电压、偏移及采样时刻",
+      "pages": [
+        [
+          "LIBBF9C200849335855",
+          3
+        ],
+        [
+          "LIB6E8985C91043D6A9",
+          64
+        ],
+        [
+          "LIB27E17BEC405D6A68",
+          2
+        ]
+      ],
+      "source": "bridge",
+      "reading_role": "method"
+    },
+    {
+      "key": "thermal_air",
+      "title": "装机风道改变工作点",
+      "signals": [
+        [
+          "风扇",
+          "风机",
+          "风道",
+          "风量",
+          "机箱",
+          "进风",
+          "fan",
+          "airflow",
+          "intake",
+          "enclosure",
+          "air flow"
+        ],
+        [
+          "滤",
+          "防尘",
+          "棉",
+          "挡",
+          "堵",
+          "压损",
+          "风阻",
+          "进风",
+          "阻力",
+          "filter",
+          "obstruct",
+          "restriction",
+          "pressure loss",
+          "blocked"
+        ],
+        [
+          "温度",
+          "热",
+          "烫",
+          "风量",
+          "升高",
+          "变慢",
+          "温升",
+          "hot",
+          "temperature",
+          "rises",
+          "airflow",
+          "overheat"
+        ]
+      ],
+      "cause": "系统压损改变风机曲线交点，实际风量低于自由送风",
+      "alternative": "热源功耗或导热界面劣化",
+      "experiment": "固定功耗和环境温度，比较过滤件前后的压差、流量与器件温升",
+      "support": "压差和温升同步上升且流量下降，检查进出风截面",
+      "refute": "流量相近而芯片与散热器温差变化，则核界面接触",
+      "needs": "风量静压曲线、系统阻抗、局部风速及热源分布",
+      "pages": [
+        [
+          "LIB9BCEA443EB8D1EA1",
+          4
+        ],
+        [
+          "LIB8E4D586FB9DEBA52",
+          38
+        ],
+        [
+          "LIB8E4D586FB9DEBA52",
+          50
+        ]
+      ],
+      "source": "fan",
+      "reading_role": "method"
+    },
+    {
+      "key": "magnetic_limit",
+      "title": "磁量下降与温升额定分开",
+      "signals": [
+        [
+          "电感",
+          "绕线件",
+          "磁件",
+          "磁芯",
+          "扼流圈",
+          "inductor",
+          "inductance",
+          "winding",
+          "magnetics"
+        ],
+        [
+          "电流",
+          "温升",
+          "热态",
+          "峰值",
+          "斜坡",
+          "满载",
+          "peak",
+          "current",
+          "ramp",
+          "heating",
+          "rms"
+        ],
+        [
+          "下降",
+          "变陡",
+          "变快",
+          "越来越快",
+          "掉了",
+          "两种",
+          "饱和",
+          "额定",
+          "跌",
+          "热",
+          "均方根",
+          "saturat",
+          "rms",
+          "bend",
+          "falling",
+          "rating",
+          "drop",
+          "heating"
+        ]
+      ],
+      "cause": "电流越高有效电感越小，同端压下斜率变陡。热约束取决于损耗与环境",
+      "alternative": "端电压变化或探头带宽会改变观察到的斜率",
+      "experiment": "在实际温度下同步比较电感两端电压和电流斜率，独立积分均方根",
+      "support": "端电压近似恒定而斜率持续变陡，核对应温度的磁量下降曲线",
+      "refute": "斜率随输入变化而变化时先重算端压，不能断定饱和",
+      "needs": "实际料号的 Isat 定义、温升测试条件、峰值、频率与热态损耗",
+      "pages": [
+        [
+          "LIB72FE7AD7F49231DD",
+          2
+        ],
+        [
+          "LIBFCC84967BE0FA465",
+          87
+        ],
+        [
+          "LIB7997D9374F72A961",
+          3
+        ]
+      ],
+      "source": "doc361",
+      "anchor_any": [
+        "电感",
+        "扼流",
+        "磁芯",
+        "绕线",
+        "磁量",
+        "饱和",
+        "choke",
+        "inductor",
+        "winding",
+        "saturation",
+        "ferrite",
+        "inductance"
+      ],
+      "reading_role": "method"
+    },
+    {
+      "key": "ip3",
+      "title": "非线性混频与双音互调",
+      "signals": [
+        [
+          "双音",
+          "两个",
+          "两路",
+          "带外",
+          "邻道",
+          "两个载波",
+          "two tones",
+          "two interferers",
+          "dual tone",
+          "out of band",
+          "two signals"
+        ],
+        [
+          "频率",
+          "信号",
+          "接收",
+          "同时",
+          "叠加",
+          "同开",
+          "一起",
+          "rf",
+          "tone",
+          "receiver",
+          "together",
+          "simultaneous"
+        ],
+        [
+          "冒出",
+          "多出",
+          "新频",
+          "谱线",
+          "杂散",
+          "互调",
+          "信道",
+          "三阶",
+          "spur",
+          "unexpected",
+          "intermod",
+          "in-band",
+          "distortion"
+        ]
+      ],
+      "cause": "三次非线性可产生靠近通带的组合频率",
+      "alternative": "信号源、合路器或频谱仪自身也可产生同频产物",
+      "experiment": "先换线性负载做源与仪器空白试验，再只偏移一个输入频率",
+      "support": "新谱线跟随 2f1−f2 或 2f2−f1，且空白试验不出现，支持被测链互调",
+      "refute": "频率跟随采样率或仪器衰减时，分别检查混叠或仪器失真",
+      "needs": "两频率、参考面输入功率、输出谱线、测量动态范围",
+      "pages": [
+        [
+          "LIB2808956538DA5FB8",
+          10
+        ],
+        [
+          "LIB9009662F23B195FF",
+          417
+        ]
+      ],
+      "source": "im3",
+      "reading_role": "method"
+    },
+    {
+      "key": "pg_order",
+      "title": "电源就绪与使能的依赖",
+      "signals": [
+        [
+          "电源",
+          "一级",
+          "前级",
+          "后级",
+          "稳压",
+          "供电",
+          "rail",
+          "regulator",
+          "supply",
+          "power good"
+        ],
+        [
+          "使能",
+          "良好",
+          "就绪",
+          "pgood",
+          "power good",
+          "enable",
+          "上拉",
+          "开漏",
+          "power-good"
+        ],
+        [
+          "上电",
+          "先后",
+          "顺序",
+          "提前",
+          "抖动",
+          "不固定",
+          "启动",
+          "时序",
+          "timing",
+          "rise",
+          "start",
+          "sequence",
+          "order",
+          "early"
+        ]
+      ],
+      "cause": "PG 输出有效区与 EN 阈值依赖不同电源，跨域上拉可能提前或迟迟不释放",
+      "alternative": "后级欠压锁定、软启动或输入塌陷",
+      "experiment": "同时读前级、PG 上拉源、EN 和后级输出，比较冷启动与短断重启",
+      "support": "PG 还未进入保证状态而 EN 已跨阈值，先核上拉和失电状态",
+      "refute": "EN 有效而后级输入跌破条件时转查供电与启动负载",
+      "needs": "输出类型、上下拉、有效电域、上升与掉电时间门槛",
+      "pages": [
+        [
+          "LIBEADA68320426F02F",
+          1
+        ]
+      ],
+      "source": "slyt598",
+      "reading_role": "method"
+    },
+    {
+      "key": "branch_echo",
+      "title": "支线反射与往返传播",
+      "signals": [
+        [
+          "双绞",
+          "总线",
+          "干线",
+          "线缆",
+          "差分线",
+          "传输线",
+          "电缆",
+          "twisted",
+          "bus",
+          "cable",
+          "line end",
+          "trunk",
+          "transceiver",
+          "线束",
+          "排线",
+          "连接线",
+          "尾缆",
+          "引出线",
+          "flex cable",
+          "harness",
+          "interconnect"
+        ],
+        [
+          "支线",
+          "支路",
+          "分支",
+          "分叉",
+          "旁挂",
+          "岔路",
+          "延长",
+          "branch",
+          "stub",
+          "tee",
+          "tap",
+          "sidelink",
+          "长度",
+          "拉长",
+          "延时",
+          "加长",
+          "shorter",
+          "longer",
+          "length",
+          "distance"
+        ],
+        [
+          "台阶",
+          "二次",
+          "回波",
+          "跳变",
+          "延迟",
+          "推迟",
+          "反射",
+          "错码",
+          "plateau",
+          "second edge",
+          "reflection",
+          "echo",
+          "delayed",
+          "拖尾",
+          "延后",
+          "双沿",
+          "rebound",
+          "round trip"
+        ]
+      ],
+      "cause": "阻抗突变和开路支线在边沿后形成往返波",
+      "alternative": "接收器阈值、串扰或地电位差",
+      "experiment": "保持终端与边沿不变，变更一段支路长度并测台阶延迟",
+      "support": "延迟差接近两倍长度差除以传播速度时支持反射",
+      "refute": "改长度后延迟不动，转查驱动和同步耦合",
+      "needs": "边沿时间、传播速度、终端、拓扑及接收阈值",
+      "pages": [
+        [
+          "LIBB613117A93A95FF1",
+          3
+        ],
+        [
+          "LIB10C315A683FA6095",
+          9
+        ],
+        [
+          "LIB01E52E8263E9D803",
+          202
+        ]
+      ],
+      "source": null
+    },
+    {
+      "key": "common_mode",
+      "title": "地电位差超出总线共模预算",
+      "signals": [
+        [
+          "差分",
+          "总线",
+          "两端",
+          "远端",
+          "收发器",
+          "485",
+          "控制器",
+          "transceiver",
+          "differential",
+          "nodes",
+          "bus"
+        ],
+        [
+          "共模",
+          "地电位",
+          "地线",
+          "接地",
+          "异地",
+          "地漂",
+          "ground",
+          "common mode",
+          "offset"
+        ],
+        [
+          "通信",
+          "中断",
+          "误码",
+          "不通",
+          "超限",
+          "幅度",
+          "differential",
+          "fail",
+          "link",
+          "communication",
+          "talk"
+        ]
+      ],
+      "cause": "差分电压正常时任一输入相对本地地仍可能超出允许区",
+      "alternative": "终端偏置或反射造成差分判决错误",
+      "experiment": "先核安全测量参考，再在接收端同时比较两线对该端地及线间差",
+      "support": "线间仍合规但两线中心越过具体接收器保证区，支持共模失配",
+      "refute": "共模正常、只在边沿出错，回看端接和线形",
+      "needs": "本端接收器窗口、线对地电压与两端地差",
+      "pages": [
+        [
+          "LIBB613117A93A95FF1",
+          7
+        ],
+        [
+          "LIB0FA72C9978B50CD0",
+          2
+        ]
+      ],
+      "source": null
+    },
+    {
+      "key": "alias",
+      "title": "带外折叠",
+      "signals": [
+        [
+          "采样",
+          "记录",
+          "频谱",
+          "转速",
+          "数字化",
+          "sample",
+          "spectrum",
+          "digitiz",
+          "sampling",
+          "record"
+        ],
+        [
+          "改变",
+          "变动",
+          "速率",
+          "频率",
+          "调高",
+          "频点",
+          "rate",
+          "clock",
+          "speed"
+        ],
+        [
+          "移动",
+          "折叠",
+          "低频",
+          "漂",
+          "假峰",
+          "混叠",
+          "alias",
+          "moves",
+          "shifts",
+          "spur",
+          "feature"
+        ]
+      ],
+      "cause": "非带限成分取样后折回奈奎斯特区间",
+      "alternative": "源本身低频调制或混频干扰",
+      "experiment": "保持模拟条件和输入频率不动，只改变采样时钟",
+      "support": "频率沿到 k·fs 最近的差频移动，支持混叠",
+      "refute": "真实模拟谱上同位置有分量则检查机械或电源同步",
+      "needs": "输入谱、每路采样速率、抗混叠衰减与允许误差",
+      "pages": [
+        [
+          "LIBEE21AAFB7FF12E57",
+          65
+        ],
+        [
+          "LIB1662B9E8DBD57341",
+          200
+        ]
+      ],
+      "source": "sbaa531",
+      "anchor_any": [
+        "混叠",
+        "采样率",
+        "频谱",
+        "谱线",
+        "折叠",
+        "转速",
+        "频率",
+        "带外",
+        "采集率",
+        "alias",
+        "frequency",
+        "spectrum",
+        "sampling rate",
+        "sample rate",
+        "foldback"
+      ],
+      "reading_role": "auxiliary"
+    },
+    {
+      "key": "gate_charge",
+      "title": "换流受米勒段约束",
+      "signals": [
+        [
+          "栅",
+          "功率管",
+          "开关管",
+          "漏极",
+          "管子",
+          "mosfet",
+          "gate",
+          "drain",
+          "fet"
+        ],
+        [
+          "驱动",
+          "输入电容",
+          "栅阻",
+          "关断",
+          "开通",
+          "slew",
+          "capacitance",
+          "gate drive",
+          "switching"
+        ],
+        [
+          "平台",
+          "平顶",
+          "变慢",
+          "慢",
+          "损失",
+          "损耗",
+          "振荡",
+          "stall",
+          "slow",
+          "plateau",
+          "loss",
+          "transition"
+        ]
+      ],
+      "cause": "米勒平台期间有效栅电流与对应栅漏电荷决定主要转换时间",
+      "alternative": "源极公共电感、驱动供电下陷或探头共模伪影",
+      "experiment": "在离线模型分开扫描外部栅阻与源极寄生，对照器件端与驱动端波形",
+      "support": "平台持续时间与有效电流反向变化时再核栅电荷曲线",
+      "refute": "只在高边观测出现差异先核探头共模能力",
+      "needs": "器件实际工况的 Qgd、驱动电平、回路阻抗与时序",
+      "pages": [
+        [
+          "LIB34480D29F1A771A1",
+          17
+        ],
+        [
+          "LIB8E4D586FB9DEBA52",
+          43
+        ],
+        [
+          "LIBE5A5FE323A452AF4",
+          2
+        ]
+      ],
+      "source": "williams",
+      "reading_role": "auxiliary"
+    },
+    {
+      "key": "boot",
+      "title": "浮动电源电荷守恒",
+      "signals": [
+        [
+          "上桥臂",
+          "高边",
+          "上边",
+          "半桥",
+          "浮动",
+          "high side",
+          "high-side",
+          "bootstrap",
+          "floating",
+          "高侧",
+          "上管",
+          "高端驱动",
+          "浮地",
+          "浮动侧",
+          "自举",
+          "high-side fet",
+          "upper switch"
+        ],
+        [
+          "常开",
+          "长时间",
+          "长导通",
+          "持续",
+          "占空",
+          "充电",
+          "补电",
+          "held",
+          "on time",
+          "duty cycle",
+          "recharge",
+          "long",
+          "低侧导通",
+          "补充电荷",
+          "刷新",
+          "高占空",
+          "replenish",
+          "refresh"
+        ],
+        [
+          "降",
+          "掉",
+          "关断",
+          "衰减",
+          "不稳",
+          "熄灭",
+          "欠压",
+          "fade",
+          "droop",
+          "turns off",
+          "decay",
+          "uvlo",
+          "不足",
+          "不动作",
+          "退出",
+          "shuts down",
+          "collapses"
+        ]
+      ],
+      "cause": "自举电容在长导通期间净失电，未获得足够补电时间",
+      "alternative": "控制信号被保护逻辑切断或驱动欠压",
+      "experiment": "先在模型中固定负载与频率，比较导通持续时间和补电间隔",
+      "support": "浮动差分供电随导通时间单调减小，恢复补电后改善",
+      "refute": "供电稳定而命令消失，查互锁及保护状态",
+      "needs": "有效自举容量、静态电流与泄漏、栅电荷、UVLO 与最小补电窗",
+      "pages": [
+        [
+          "LIB0DD8477B34634513",
+          11
+        ]
+      ],
+      "source": null
+    },
+    {
+      "key": "noise_trade",
+      "title": "噪声随源阻变化",
+      "signals": [
+        [
+          "前置",
+          "前级",
+          "放大",
+          "输入",
+          "前端",
+          "amplifier",
+          "front end",
+          "preamp",
+          "sensor"
+        ],
+        [
+          "阻抗",
+          "高阻",
+          "兆欧",
+          "源阻",
+          "高内阻",
+          "resistance",
+          "source impedance",
+          "megohm",
+          "high z"
+        ],
+        [
+          "噪声",
+          "底噪",
+          "嘶声",
+          "噪底",
+          "nv",
+          "noise",
+          "noisier",
+          "hiss"
+        ]
+      ],
+      "cause": "输入电流噪声经源阻抗变成电压，同时带入源热噪声",
+      "alternative": "实际带宽不同或地环路干扰",
+      "experiment": "在同一增益和带宽下更换已知阻抗的等效无信号源",
+      "support": "谱密度随源阻变化，按频段对照电压、电流、热噪声项",
+      "refute": "源阻变化不敏感却随布线或工频改变，应先查耦合",
+      "needs": "复源阻抗、频带、噪声密度、温度和噪声增益",
+      "pages": [
+        [
+          "LIB6E705EFEE5678484",
+          3
+        ],
+        [
+          "LIB14452B7C0A10C1F3",
+          2
+        ],
+        [
+          "LIBCDDA9602541036D3",
+          13
+        ]
+      ],
+      "source": null
+    },
+    {
+      "key": "hold_droop",
+      "title": "存储节点的电荷损失",
+      "signals": [
+        [
+          "保持",
+          "存储",
+          "存起来",
+          "电压记忆",
+          "记忆电路",
+          "积分电容",
+          "acquired",
+          "sample and hold",
+          "hold capacitor"
+        ],
+        [
+          "延迟",
+          "时间",
+          "等候",
+          "等待",
+          "越久",
+          "升温",
+          "hold time",
+          "waiting",
+          "hot",
+          "delay"
+        ],
+        [
+          "偏",
+          "降低",
+          "下垂",
+          "漂",
+          "泄漏",
+          "越低",
+          "drift",
+          "droop",
+          "leakage",
+          "decay"
+        ]
+      ],
+      "cause": "漏电与输入偏流对电容持续充放电",
+      "alternative": "先前采集尚未收敛或开关注入固定电荷",
+      "experiment": "固定采集时间和温度，至少三档保持时间看截距与斜率",
+      "support": "保持时间的线性误差项随电容增大而变小，支持净漏电",
+      "refute": "主要是固定截距或换通道才明显，核注入和建立",
+      "needs": "保持时间、容量、漏电温度曲线和允许码差",
+      "pages": [
+        [
+          "LIBFCE0494588AD54CF",
+          8
+        ],
+        [
+          "LIB7A70269AF7E75D36",
+          15
+        ],
+        [
+          "LIBA56469486BFACE53",
+          155
+        ]
+      ],
+      "source": null,
+      "anchor_any": [
+        "保持时间",
+        "存起来",
+        "漏电",
+        "漏流",
+        "下垂",
+        "越低",
+        "等候",
+        "漂移",
+        "保持电容",
+        "采样保持",
+        "记忆",
+        "drift",
+        "waiting",
+        "droop",
+        "leakage",
+        "sample and hold",
+        "hold time"
+      ]
+    },
+    {
+      "key": "field_step",
+      "title": "快速共模位移电流",
+      "signals": [
+        [
+          "隔离",
+          "隔开",
+          "屏障",
+          "绝缘",
+          "不通直流",
+          "barrier",
+          "isolator",
+          "isolated"
+        ],
+        [
+          "电位",
+          "半桥",
+          "跳变",
+          "很快",
+          "共模",
+          "开关",
+          "slew",
+          "step",
+          "common mode",
+          "rapid",
+          "dv/dt"
+        ],
+        [
+          "跳",
+          "错",
+          "抖",
+          "脉冲",
+          "故障",
+          "误",
+          "error",
+          "false",
+          "glitch",
+          "pulse",
+          "edge"
+        ]
+      ],
+      "cause": "隔离两侧快速共模变化经寄生电容引起位移电流",
+      "alternative": "被隔离侧局部供电扰动或信号输入真有毛刺",
+      "experiment": "离线比较固定输入时的共模边沿和独立供电扰动，分别给出故障预言",
+      "support": "只随共模边沿速率和方向改变的误触发支持瞬态抗扰不足",
+      "refute": "随局部电源同时塌陷则回到去耦与回流",
+      "needs": "实际 dV/dt、极性、输入状态、供电与保证 CMTI，绝缘单独核对",
+      "pages": [
+        [
+          "LIB896658D85516B0F9",
+          8
+        ]
+      ],
+      "source": "MT031",
+      "reading_role": "auxiliary",
+      "anchor_any": [
+        "共模",
+        "瞬变",
+        "桥臂",
+        "高压",
+        "位移电流",
+        "开关节点",
+        "开关沿",
+        "快速边沿",
+        "dv/dt",
+        "dvdt",
+        "cmti",
+        "transient",
+        "common mode",
+        "common-mode",
+        "displacement current",
+        "slew rate",
+        "电位",
+        "半桥",
+        "跳变",
+        "很快",
+        "开关",
+        "slew",
+        "step",
+        "rapid",
+        "快速上升",
+        "急剧下降",
+        "跨地电位",
+        "ground potential",
+        "fast edge"
+      ]
+    },
+    {
+      "key": "xtalk",
+      "title": "侵扰耦合",
+      "signals": [
+        [
+          "走线",
+          "一组线",
+          "相邻",
+          "平行",
+          "邻线",
+          "串扰",
+          "两根",
+          "adjacent",
+          "victim",
+          "neighbour",
+          "traces",
+          "parallel"
+        ],
+        [
+          "翻转",
+          "边沿",
+          "跳变",
+          "开关",
+          "电平",
+          "quiet",
+          "toggl",
+          "switch",
+          "edge"
+        ],
+        [
+          "尖峰",
+          "毛刺",
+          "突跳",
+          "干扰",
+          "缩短",
+          "误触",
+          "spike",
+          "glitch",
+          "pulse",
+          "disturb"
+        ]
+      ],
+      "cause": "平行区段的互容和互感耦合注入受扰线",
+      "alternative": "两支路通过公共电源或公共回流相互作用",
+      "experiment": "固定沿速率，单独改变平行段长度或间距，并同时观测本地供电",
+      "support": "干扰随耦合段变化而变化，且供电稳定，支持近场耦合",
+      "refute": "仅随总切换电流变化，核地弹与回流路径",
+      "needs": "叠层、间距、返回面、边沿和近远端终端",
+      "pages": [
+        [
+          "LIBC5ABAF5686A18071",
+          447
+        ],
+        [
+          "LIB8E4D586FB9DEBA52",
+          28
+        ]
+      ],
+      "source": "MT031",
+      "reading_role": "auxiliary"
+    },
+    {
+      "key": "return_gap",
+      "title": "回流绕行",
+      "signals": [
+        [
+          "参考面",
+          "回流",
+          "地平面",
+          "底下的地",
+          "地层",
+          "时钟",
+          "return path",
+          "ground plane",
+          "reference plane",
+          "clock"
+        ],
+        [
+          "分割",
+          "开窗",
+          "通孔",
+          "跨缝",
+          "切开",
+          "过孔",
+          "槽",
+          "裂",
+          "gap",
+          "cutout",
+          "split",
+          "void",
+          "slot"
+        ],
+        [
+          "绕",
+          "过",
+          "回",
+          "两半",
+          "地",
+          "电流",
+          "干扰",
+          "across",
+          "flow",
+          "return",
+          "cross"
+        ]
+      ],
+      "cause": "高频返回路径遇到参考中断，回路面积和共模耦合增大",
+      "alternative": "邻线耦合或端口阻抗不连续",
+      "experiment": "按层连续追踪信号、参考和跨层回流，比较绕开开窗的替代布线",
+      "support": "在边沿和终端相同的条件下恢复连续参考后改善",
+      "refute": "仍出现固定延迟台阶时核阻抗和支线",
+      "needs": "实际叠层和挖空范围、参考域、返流位置，禁止跨隔离屏障盲目接地",
+      "pages": [
+        [
+          "LIB6A18F0B74F3DBDAB",
+          11
+        ],
+        [
+          "LIB6FE75ECCD57D41DD",
+          107
+        ],
+        [
+          "LIB4A14E9B00AFC174F",
+          7
+        ]
+      ],
+      "source": "MT031",
+      "reading_role": "method",
+      "anchor_any": [
+        "参考面",
+        "回流",
+        "地平面",
+        "底下的地",
+        "地层",
+        "return path",
+        "ground plane",
+        "reference plane",
+        "分割",
+        "开窗",
+        "通孔",
+        "跨缝",
+        "切开",
+        "过孔",
+        "槽",
+        "裂",
+        "gap",
+        "cutout",
+        "split",
+        "void",
+        "slot",
+        "参考层",
+        "平面",
+        "地铜",
+        "ground return",
+        "跨层"
+      ]
+    },
+    {
+      "key": "timing_link",
+      "title": "读回往返时延",
+      "signals": [
+        [
+          "同步",
+          "读回",
+          "时钟",
+          "线缆",
+          "命令",
+          "从机",
+          "从属",
+          "spi",
+          "clocked",
+          "slave",
+          "commands",
+          "clock"
+        ],
+        [
+          "隔离",
+          "延长",
+          "拉长",
+          "线长",
+          "时延",
+          "提速",
+          "传播",
+          "cable",
+          "long",
+          "delay",
+          "clock speed",
+          "isolat"
+        ],
+        [
+          "返回",
+          "读错",
+          "回送",
+          "采样沿",
+          "赶上",
+          "位错",
+          "位移",
+          "read",
+          "slip",
+          "bit",
+          "setup",
+          "return"
+        ]
+      ],
+      "cause": "发出时钟和返回数据的总时延吃掉本周期采样裕量",
+      "alternative": "反射、振铃或门限变化导致重复判决",
+      "experiment": "保持负载与边沿不变，只扫描读回采样相位和周期间隔",
+      "support": "错误边界随往返延时平移，支持时序不足",
+      "refute": "接收端重复过门限时先查端接、地噪和反射",
+      "needs": "发射延迟、通道偏斜、往返传播、建立保持时间与抖动",
+      "pages": [
+        [
+          "LIB84376FE7CA1B8E8D",
+          2
+        ],
+        [
+          "LIB83C83C065DD30BF7",
+          13
+        ],
+        [
+          "LIB01E52E8263E9D803",
+          202
+        ]
+      ],
+      "source": null
+    },
+    {
+      "key": "soa",
+      "title": "受控电流下线性耗散",
+      "signals": [
+        [
+          "功率管",
+          "串联管",
+          "热插拔",
+          "限流管",
+          "mosfet",
+          "pass device",
+          "switch fet",
+          "hot swap",
+          "调整管",
+          "调整器件",
+          "线性管",
+          "传输管",
+          "线性区",
+          "通路管",
+          "pass transistor",
+          "series regulator",
+          "efuse"
+        ],
+        [
+          "启动",
+          "插拔",
+          "电容",
+          "充电",
+          "导通",
+          "压降",
+          "plug",
+          "charging",
+          "inrush",
+          "voltage drop",
+          "start",
+          "预充",
+          "慢启动",
+          "软启动",
+          "缓启动",
+          "负载电容",
+          "限流",
+          "soft start",
+          "precharge"
+        ],
+        [
+          "热",
+          "损坏",
+          "穿",
+          "烧",
+          "失效",
+          "最大",
+          "fail",
+          "overheat",
+          "limit",
+          "breakdown",
+          "击穿",
+          "损毁",
+          "烧坏",
+          "烧毁",
+          "failed",
+          "destroyed"
+        ]
+      ],
+      "cause": "同一时刻承受压差和电流，运行轨迹可能超出脉冲安全区",
+      "alternative": "栅源或漏源瞬态过冲、反接或保护重试",
+      "experiment": "先用模型重建每次启动与重试的同步电压、电流、初温和脉宽",
+      "support": "工作轨迹越过对应保证条件时否决该工况",
+      "refute": "只看平均值或分别看最大额定无法排除脉冲失效",
+      "needs": "型号 SOA、温度降额、瞬态热阻与重试间隔",
+      "pages": [
+        [
+          "LIB04BC22E5CCF7D70F",
+          2
+        ],
+        [
+          "LIB2CD875C4E8183939",
+          2
+        ],
+        [
+          "LIBD3F1DB5447640381",
+          84
+        ]
+      ],
+      "source": null
+    },
+    {
+      "key": "common_swing",
+      "title": "差分正确但单端超限",
+      "signals": [
+        [
+          "差分",
+          "两根",
+          "两个输出",
+          "对称",
+          "差值",
+          "两端相减",
+          "输出相减",
+          "differential",
+          "balanced",
+          "two outputs"
+        ],
+        [
+          "中点",
+          "中心",
+          "共模",
+          "往上移",
+          "上轨",
+          "单端",
+          "某一路",
+          "midpoint",
+          "common mode",
+          "one leg",
+          "rail"
+        ],
+        [
+          "顶",
+          "夹",
+          "超限",
+          "削",
+          "饱和",
+          "量程",
+          "clip",
+          "saturat",
+          "range",
+          "overload"
+        ]
+      ],
+      "cause": "输出共模与半差摆幅叠加，一支先超出输入窗",
+      "alternative": "参考或数据编码比例错误",
+      "experiment": "固定差模，改变共同偏置，分别观察两支对接收器本地地的电平",
+      "support": "单端先触及保证范围，差模未满量程也必须回调",
+      "refute": "两支都在范围且原始码正常，回查换算和零偏",
+      "needs": "两端绝对输入范围、共模与满量程，差模和单端分账",
+      "pages": [
+        [
+          "LIB2CCA0CF8D387B5B2",
+          17
+        ],
+        [
+          "LIB2CCA0CF8D387B5B2",
+          25
+        ],
+        [
+          "LIB7FB74BD8F857807A",
+          2
+        ]
+      ],
+      "source": null
+    },
+    {
+      "key": "startup_margin",
+      "title": "振荡起振余量",
+      "signals": [
+        [
+          "晶体",
+          "石英",
+          "谐振子",
+          "计时基准",
+          "晶振",
+          "crystal",
+          "resonator",
+          "oscillator"
+        ],
+        [
+          "低温",
+          "降温",
+          "冷",
+          "冰箱",
+          "探棒",
+          "通电",
+          "cold",
+          "probe",
+          "cool",
+          "power up"
+        ],
+        [
+          "偶尔",
+          "不起",
+          "起不来",
+          "才跑",
+          "启动",
+          "不振",
+          "run",
+          "start",
+          "refuse",
+          "fail"
+        ]
+      ],
+      "cause": "振荡环路负阻余量或启动时间不足，外部负载改变工作点",
+      "alternative": "上电斜率、复位时序或测量加载改变结果",
+      "experiment": "同一温度和电源斜率下用间接时钟观测，多次记录启动分布",
+      "support": "异常随负载及温度系统变化，复核 ESR 与驱动级余量",
+      "refute": "仅探头接触才改变，先量取探头等效负载",
+      "needs": "晶体 ESR、负载电容、驱动等级与时钟启动监测方式",
+      "pages": [
+        [
+          "LIB1C92E22E215CA66A",
+          13
+        ],
+        [
+          "LIB1C92E22E215CA66A",
+          12
+        ]
+      ],
+      "source": "williams",
+      "reading_role": "auxiliary"
+    },
+    {
+      "key": "assembly_float",
+      "title": "焊料体积与贴合",
+      "signals": [
+        [
+          "裸盘",
+          "中央",
+          "裸露",
+          "芯片",
+          "中心垫",
+          "exposed pad",
+          "centre pad",
+          "center pad",
+          "package"
+        ],
+        [
+          "印锡",
+          "锡膏",
+          "焊料",
+          "焊盘",
+          "焊完",
+          "solder",
+          "paste",
+          "reflow"
+        ],
+        [
+          "浮",
+          "顶",
+          "不吃锡",
+          "引脚",
+          "虚焊",
+          "float",
+          "open lead",
+          "perimeter"
+        ]
+      ],
+      "cause": "中心焊料体积抬高封装并改变边缘润湿",
+      "alternative": "共面度、板翘或焊盘尺寸不匹配",
+      "experiment": "按封装图对照沉积体积、贴合截面与端脚共面度",
+      "support": "控制印刷变量后抬高量随之变化，支持体积效应",
+      "refute": "体积正常仍系统性开焊，改查板弯与工艺",
+      "needs": "实际封装、钢网分窗、厚度、过孔处理与首件截面",
+      "pages": [
+        [
+          "LIB8E4D586FB9DEBA52",
+          27
+        ],
+        [
+          "LIB8E4D586FB9DEBA52",
+          27
+        ]
+      ],
+      "source": null
+    },
+    {
+      "key": "annulus",
+      "title": "环宽公差消耗",
+      "signals": [
+        [
+          "孔径",
+          "孔壁",
+          "插脚",
+          "钻头",
+          "过孔",
+          "bore",
+          "via",
+          "drill"
+        ],
+        [
+          "厚",
+          "电镀",
+          "加大",
+          "换大",
+          "plating",
+          "larger",
+          "increase"
+        ],
+        [
+          "环",
+          "外圈",
+          "破",
+          "保住",
+          "land",
+          "annular",
+          "breakout"
+        ]
+      ],
+      "cause": "成品孔与工具孔不同，孔铜和偏位会消耗环宽",
+      "alternative": "使用了错误的孔径定义或厂家补偿数据",
+      "experiment": "将成品下限、钻径上限、焊盘下限和偏位投到同一截面",
+      "support": "剩余环宽不满足实厂能力则改焊盘或工艺",
+      "refute": "缺钻径或偏位数据不作可生产结论",
+      "needs": "实际厂规、板层与孔型，标准版次需单核",
+      "pages": [
+        [
+          "LIBAAB1225C22702881",
+          47
+        ]
+      ],
+      "source": null
+    },
+    {
+      "key": "moisture",
+      "title": "湿敏器件暴露",
+      "signals": [
+        [
+          "防潮袋",
+          "封袋",
+          "开封",
+          "湿敏",
+          "干燥袋",
+          "dry pack",
+          "moisture",
+          "msl"
+        ],
+        [
+          "周末",
+          "天",
+          "暴露",
+          "打开",
+          "拆",
+          "车间",
+          "工位",
+          "open",
+          "week",
+          "days",
+          "exposure"
+        ],
+        [
+          "进炉",
+          "回流",
+          "烘",
+          "焊",
+          "存放",
+          "solder",
+          "reflow",
+          "bake",
+          "records"
+        ]
+      ],
+      "cause": "湿敏封装吸湿后过炉存在分层风险",
+      "alternative": "储存湿度或干燥封存记录可能改变有效暴露时长",
+      "experiment": "先追溯台账与湿度卡，再按实际器件和适用版次核剩余时间",
+      "support": "超过明确适用时间时交工艺确认处置条件",
+      "refute": "缺湿敏等级与包装信息不能擅定烘烤参数",
+      "needs": "原厂包装标记、累计时长、湿度、温度与适用工艺",
+      "pages": [
+        [
+          "LIB6A1E6646C5340E78",
+          15
+        ],
+        [
+          "LIB6A1E6646C5340E78",
+          13
+        ]
+      ],
+      "source": null
+    },
+    {
+      "key": "band_shape",
+      "title": "滤波器阻尼与负载",
+      "signals": [
+        [
+          "滤波",
+          "通带",
+          "极点",
+          "低通",
+          "二阶",
+          "拐点",
+          "filter",
+          "pole",
+          "cutoff"
+        ],
+        [
+          "容差",
+          "阻容",
+          "源阻",
+          "加载",
+          "源阻抗",
+          "公差",
+          "tolerance",
+          "source resistance",
+          "loaded"
+        ],
+        [
+          "峰值",
+          "峰化",
+          "形状",
+          "变化",
+          "相差",
+          "衰减",
+          "q值",
+          "peak",
+          "damping",
+          "roll-off"
+        ]
+      ],
+      "cause": "相同自然频率未限定阻尼，源阻和器件比改变 Q",
+      "alternative": "有源器件有限带宽或测量负载导致响应改变",
+      "experiment": "保持标称频点不变，独立扰动源阻与阻容比，记录峰化和实际半功率点",
+      "support": "峰值随元件比移动时复核公差灵敏度",
+      "refute": "只随带宽假设变化时升级有源器件模型",
+      "needs": "拓扑端点、源阻、负载、Q 目标及频响掩模",
+      "pages": [
+        [
+          "LIBEE21AAFB7FF12E57",
+          67
+        ],
+        [
+          "LIB79372C99B2A47009",
+          76
+        ],
+        [
+          "LIB226DA43388DD28F5",
+          3
+        ]
+      ],
+      "source": null
+    },
+    {
+      "key": "filter_feedthrough",
+      "title": "高频阻带失效",
+      "signals": [
+        [
+          "滤波",
+          "低通",
+          "放大器",
+          "极点",
+          "衰减",
+          "有源",
+          "filter",
+          "attenuation"
+        ],
+        [
+          "高频",
+          "频率",
+          "数量级",
+          "阻带",
+          "高几个",
+          "stopband",
+          "frequency",
+          "decade"
+        ],
+        [
+          "回升",
+          "抬头",
+          "漏过",
+          "变差",
+          "直通",
+          "上扬",
+          "feedthrough",
+          "rise",
+          "leak"
+        ]
+      ],
+      "cause": "闭环输出阻抗与寄生路径在高频使理想衰减外推失效",
+      "alternative": "输入输出空间耦合或测试动态范围受限",
+      "experiment": "保持阻容网络，先比较有源输出级与理想缓冲，再改变测量布置",
+      "support": "高频差异随输出阻抗或负载显著变化，复核放大器环路",
+      "refute": "更换测量走线后才消失，回查寄生直耦",
+      "needs": "源负载、放大器开环与输出阻抗、夹具底噪",
+      "pages": [
+        [
+          "LIBEE21AAFB7FF12E57",
+          67
+        ],
+        [
+          "LIBA02D1D5E0F4F8ADF",
+          14
+        ],
+        [
+          "LIB2360F12477722866",
+          4
+        ]
+      ],
+      "source": "williams",
+      "reading_role": "auxiliary"
+    },
+    {
+      "key": "unpowered",
+      "title": "未供电端口回灌",
+      "signals": [
+        [
+          "信号口",
+          "接口",
+          "信号线",
+          "管脚",
+          "输入端",
+          "指示",
+          "io pin",
+          "input pin",
+          "interface",
+          "fixture",
+          "串口",
+          "编程口",
+          "下载口",
+          "usb",
+          "外设",
+          "排针",
+          "转接板",
+          "debugger",
+          "serial",
+          "gpio",
+          "programmer"
+        ],
+        [
+          "掉电",
+          "关电",
+          "断电",
+          "未上电",
+          "失电",
+          "开机",
+          "不供电",
+          "off state",
+          "unpowered",
+          "powered down",
+          "主电源已撤",
+          "未供电",
+          "无供电",
+          "切断供电",
+          "去掉电源",
+          "电源移除",
+          "断开电源",
+          "关机",
+          "待机",
+          "power removed",
+          "no supply"
+        ],
+        [
+          "微亮",
+          "有电",
+          "被拉起",
+          "喂",
+          "反灌",
+          "残压",
+          "backfeed",
+          "phantom",
+          "glow",
+          "残余",
+          "不归零",
+          "残留",
+          "反向供电",
+          "still powered"
+        ]
+      ],
+      "cause": "外部高电平可能经输入钳位或上拉路径给未供电电源充电",
+      "alternative": "储能电容自然放电或通过另一连接回馈",
+      "experiment": "先列全部可能供能源并离线核限值，比较等效断开外部驱动前后电源衰减",
+      "support": "仅接入外部驱动时仍保持残余电压，追踪注入路径",
+      "refute": "切断驱动仍不变，查其他电源与泄放时间常数",
+      "needs": "绝对额定、Ioff、允许注入电流、上电和掉电次序",
+      "pages": [
+        [
+          "LIB45BF9340D18DFB73",
+          9
+        ],
+        [
+          "LIB5D7713F57A2CE8DF",
+          2
+        ]
+      ],
+      "source": "slyt598",
+      "reading_role": "auxiliary"
+    },
+    {
+      "key": "dropout",
+      "title": "输入余量不足",
+      "signals": [
+        [
+          "线性稳压",
+          "线性电源",
+          "稳压器",
+          "ldo",
+          "regulator"
+        ],
+        [
+          "满载",
+          "输入谷",
+          "低输入",
+          "高温",
+          "压降",
+          "minimum input",
+          "low line",
+          "hot",
+          "full load"
+        ],
+        [
+          "不稳",
+          "跟着",
+          "下降",
+          "变化",
+          "掉",
+          "稳不住",
+          "droop",
+          "drop",
+          "regulation"
+        ]
+      ],
+      "cause": "热态与峰值负载时器件引脚输入余量不足",
+      "alternative": "限流、过热或环路不稳定",
+      "experiment": "同步观察器件引脚输入输出和负载，固定温度扫描输入谷底",
+      "support": "减负载或增输入后恢复，比较手册对应电流保证值",
+      "refute": "与余量无关的周期性振荡先查电容和稳定性",
+      "needs": "手册温区、引脚最小输入、输出上限与负载",
+      "pages": [
+        [
+          "LIB5CBD179C1DD8A335",
+          16
+        ],
+        [
+          "LIB883B9DE45BA637F7",
+          9
+        ],
+        [
+          "LIB883B9DE45BA637F7",
+          14
+        ]
+      ],
+      "source": null
+    },
+    {
+      "key": "pdn_heat",
+      "title": "脉冲热响应",
+      "signals": [
+        [
+          "芯片",
+          "热阻",
+          "结温",
+          "功率管",
+          "散热片",
+          "die",
+          "junction",
+          "heatsink"
+        ],
+        [
+          "脉冲",
+          "反复",
+          "秒",
+          "短时",
+          "重试",
+          "pulse",
+          "restart",
+          "repeated"
+        ],
+        [
+          "热",
+          "温度",
+          "损坏",
+          "过温",
+          "超温",
+          "temperature",
+          "hot",
+          "fail"
+        ]
+      ],
+      "cause": "芯片温升先于外壳，重复脉冲的热量累积",
+      "alternative": "开关过压或局部电流拥挤",
+      "experiment": "用实测功率历史和适用瞬态热阻叠加，比较相同平均功率的不同间隔",
+      "support": "峰值温升对间隔敏感，重新核初温和热路径",
+      "refute": "瞬态热解释不足时回查电压电流轨迹",
+      "needs": "功率随时间波形、热边界、初温和寿命目标",
+      "pages": [
+        [
+          "LIB2CD875C4E8183939",
+          2
+        ],
+        [
+          "LIB04BC22E5CCF7D70F",
+          2
+        ],
+        [
+          "LIB8E4D586FB9DEBA52",
+          50
+        ]
+      ],
+      "source": null
+    },
+    {
+      "key": "timing_ol",
+      "title": "上拉和总线负载",
+      "signals": [
+        [
+          "开漏",
+          "两线",
+          "总线",
+          "隔离芯片",
+          "pull-up",
+          "open drain",
+          "i2c"
+        ],
+        [
+          "另一边",
+          "两侧",
+          "电阻",
+          "上拉",
+          "电容",
+          "capacitance",
+          "pull up",
+          "resistor"
+        ],
+        [
+          "慢",
+          "拉低",
+          "高电平",
+          "上升",
+          "低电平",
+          "rise",
+          "sink",
+          "slow"
+        ]
+      ],
+      "cause": "开漏节点由上拉和并联电容共同决定上升时间",
+      "alternative": "隔离器内部加速和电平偏置可能改变波形",
+      "experiment": "在两侧分别核对低电平和上升曲线，单侧变更等效电容",
+      "support": "响应随该侧 RC 比例变化，核上拉上下界",
+      "refute": "非指数形状或两侧同时变化，核隔离器模型",
+      "needs": "每侧上拉、有效负载、器件灌流、供电与速度等级",
+      "pages": [
+        [
+          "LIBB24AB280FDDB13CA",
+          10
+        ],
+        [
+          "LIB6812E02E2DB9DD7B",
+          14
+        ]
+      ],
+      "source": null
+    },
+    {
+      "key": "loop_subharmonic",
+      "title": "逐周期交替与环路状态",
+      "signals": [
+        [
+          "峰值电流",
+          "长导通",
+          "降压",
+          "电流模式",
+          "current mode",
+          "buck"
+        ],
+        [
+          "占空",
+          "斜坡",
+          "导通",
+          "补偿",
+          "duty",
+          "slope"
+        ],
+        [
+          "交替",
+          "长周期",
+          "短周期",
+          "隔周期",
+          "一长一短",
+          "alternate",
+          "subharmonic"
+        ]
+      ],
+      "cause": "逐周期采样与补偿斜率可能导致次谐波",
+      "alternative": "跳脉冲或限流进入另一种工作模式",
+      "experiment": "固定负载，分别核每周期峰值、谷值、开通时间和工作模式",
+      "support": "工作模式不变且周期出现交替，复核实际斜率补偿",
+      "refute": "进入跳脉冲或限流时改用该状态的控制模型",
+      "needs": "实际控制器型号、工作模式和电感电流斜率",
+      "pages": [
+        [
+          "LIBFCC84967BE0FA465",
+          343
+        ],
+        [
+          "LIB031A91668F606FAC",
+          7
+        ]
+      ],
+      "source": null
+    },
+    {
+      "key": "piezo",
+      "title": "介质机电耦合",
+      "signals": [
+        [
+          "陶瓷",
+          "瓷片",
+          "片式",
+          "电容",
+          "mlcc",
+          "ceramic"
+        ],
+        [
+          "敲击",
+          "振动",
+          "形变",
+          "弯",
+          "机械",
+          "vibration",
+          "mechanical"
+        ],
+        [
+          "噪",
+          "声",
+          "电压",
+          "尖峰",
+          "noise",
+          "microphonic"
+        ]
+      ],
+      "cause": "介质非线性及机械应力可能转换为可测电压",
+      "alternative": "连接器接触变化或线缆摩擦起电",
+      "experiment": "保持信号条件不变，在样件上比较改介质、固定线束和机械隔离",
+      "support": "只随介质和机械条件变化，支持机电耦合",
+      "refute": "固定线缆即可消除则转查接触和线缆",
+      "needs": "介质类型、偏置、振动谱及传感带宽",
+      "pages": [
+        [
+          "LIB6E8985C91043D6A9",
+          48
+        ],
+        [
+          "LIB6E8985C91043D6A9",
+          48
+        ]
+      ],
+      "source": null,
+      "anchor_any": [
+        "振动",
+        "振荡声",
+        "声响",
+        "敲",
+        "挠",
+        "弯",
+        "压电",
+        "唱歌",
+        "啸叫",
+        "啸鸣",
+        "机械",
+        "vibration",
+        "microphonic",
+        "mechanical",
+        "tapping",
+        "singing",
+        "acoustic"
+      ]
+    },
+    {
+      "key": "rf_match",
+      "title": "最佳噪声阻抗和功率匹配",
+      "signals": [
+        [
+          "噪放",
+          "lna",
+          "低噪声",
+          "noise figure",
+          "rf input"
+        ],
+        [
+          "匹配",
+          "功率",
+          "反射",
+          "match",
+          "power transfer",
+          "source reflection"
+        ],
+        [
+          "噪声",
+          "最低",
+          "最小",
+          "噪底",
+          "noise",
+          "optimum",
+          "minimum"
+        ]
+      ],
+      "cause": "给定频率及偏置时，最佳噪声源反射系数与共轭匹配点可以不同",
+      "alternative": "夹具插损或参考面偏移让实测最优点偏离",
+      "experiment": "把噪声参数与 S 参数移到同一参考面，保持偏置和温度，扫源阻抗并单独校正夹具",
+      "support": "噪声圈与增益圈最优点仍分离，需同时约束增益、噪声和稳定性",
+      "refute": "去嵌后重合则先查夹具和测法，不能认定阻抗失配",
+      "needs": "频率、源阻抗、偏置、S 参数与噪声参数和测试校准面",
+      "pages": [
+        [
+          "LIBAAAF1670C89B44EE",
+          101
+        ]
+      ],
+      "source": null
+    }
+  ]
+}

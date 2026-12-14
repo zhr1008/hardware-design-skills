@@ -18,8 +18,7 @@
 python
 ```
 
-3.12 venv. `altium-monkey` 는 `Requires-Python <3.13,>=3.12` 라 시스템 3.13 에서는
-"패키지가 없다" 는 오해를 부르는 오류로 실패한다. 실제로는 인터프리터가 너무 새것이다.
+保存库读回采用兼容的 Python 3.12 和 `altium-monkey`。同一脚本还需检查 STEP 时，在所选解释器中同时探测 `altium_monkey`、`olefile` 与 `OCP`。本机如有部署环境说明，按实际配置选解释器。
 
 venv 에 `pip` 가 없다. 패키지 추가는:
 
@@ -203,6 +202,8 @@ sym.add_footprint("FOOTPRINT-NAME", library_name="LIBNAME")
 
 lib.save(path)
 ```
+
+写入和读回的字段分别核对。`electrical_type=` 是构造参数。修改既有引脚时用 `pin.electrical`，重开保存库核 `pin.electrical` 和 `pin.electrical_name`。在 2026.8.11.post1，给既有对象赋 `pin.electrical_type` 可返回成功，但保存后仍是旧电气类型。
 
 `PinElectrical`: `INPUT=0 IO=1 OUTPUT=2 OPEN_COLLECTOR=3 PASSIVE=4 HIZ=5 OPEN_EMITTER=6 POWER=7`.
 커넥터·헤더는 `PASSIVE`.

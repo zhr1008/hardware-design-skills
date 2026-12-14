@@ -1,0 +1,325 @@
+{
+  "schema": "hardware-target-v1",
+  "id": "BRIDGE-AXES",
+  "input_kind": "example",
+  "revision": "R1",
+  "variant": "CAL",
+  "intent": "四个已缓冲信号的平均、差动和交叉分量",
+  "ports": {
+    "J1": {
+      "value": "SENSE12",
+      "pins": [
+        "GND",
+        "A",
+        "GND",
+        "B",
+        "GND"
+      ],
+      "purpose": "实验夹具接口，需核实际线缆方向"
+    },
+    "J2": {
+      "value": "SENSE34",
+      "pins": [
+        "GND",
+        "C",
+        "GND",
+        "D",
+        "GND"
+      ],
+      "purpose": "实验夹具接口，需核实际线缆方向"
+    },
+    "J3": {
+      "value": "EXC",
+      "pins": [
+        "GND",
+        "VM",
+        "GND",
+        "V5",
+        "GND"
+      ],
+      "purpose": "实验夹具接口，需核实际线缆方向",
+      "pin_roles": {
+        "4": "power_out",
+        "5": "power_out"
+      }
+    },
+    "J4": {
+      "value": "ADC12",
+      "pins": [
+        "GND",
+        "AVG",
+        "GND",
+        "LR",
+        "GND"
+      ],
+      "purpose": "实验夹具接口，需核实际线缆方向"
+    },
+    "J5": {
+      "value": "ADC34",
+      "pins": [
+        "GND",
+        "FB",
+        "GND",
+        "TW",
+        "GND"
+      ],
+      "purpose": "实验夹具接口，需核实际线缆方向"
+    }
+  },
+  "board": {
+    "width_mm": 88,
+    "height_mm": 64,
+    "trace_mm": 0.2,
+    "clearance_mm": 0.2,
+    "layers": 6,
+    "anchors": {
+      "J1": [
+        20,
+        5
+      ],
+      "J2": [
+        68,
+        5
+      ],
+      "J3": [
+        44,
+        5
+      ],
+      "J4": [
+        20,
+        59
+      ],
+      "J5": [
+        68,
+        59
+      ]
+    },
+    "keepouts": [
+      [
+        1,
+        1,
+        7,
+        7
+      ],
+      [
+        81,
+        1,
+        87,
+        7
+      ],
+      [
+        1,
+        57,
+        7,
+        63
+      ],
+      [
+        81,
+        57,
+        87,
+        63
+      ]
+    ],
+    "routing": {
+      "return_mm": 2.5,
+      "trunks": {
+        "A": "In2.Cu",
+        "D": "In3.Cu"
+      },
+      "critical": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "VM"
+      ]
+    }
+  },
+  "assumptions": [
+    "调理器与基准输出为共地低内阻，外部 5 V 已稳压，实验室 25 °C。",
+    "试验层叠不代表制板确认。输入输出均是低压，保留误接、非常温、外部保护与 ADC 模型待核。"
+  ],
+  "requirements": [
+    "标称 18 mV，追加负载 33 mV，独立误差包络 85 mV，端口允许 0.10–3.15 V。",
+    "四路同时取样，35 µs 后相对稳态偏差不超过 10 mV。切换、采集时间、温漂与整板耦合须独立验证。"
+  ],
+  "behavior": {
+    "inputs": {
+      "A": {
+        "range_v": [
+          0.45,
+          2.55
+        ],
+        "source_ohm": 5,
+        "budget_a": 0.002,
+        "role": "signal"
+      },
+      "B": {
+        "range_v": [
+          0.45,
+          2.55
+        ],
+        "source_ohm": 5,
+        "budget_a": 0.002,
+        "role": "signal"
+      },
+      "C": {
+        "range_v": [
+          0.45,
+          2.55
+        ],
+        "source_ohm": 5,
+        "budget_a": 0.002,
+        "role": "signal"
+      },
+      "D": {
+        "range_v": [
+          0.45,
+          2.55
+        ],
+        "source_ohm": 5,
+        "budget_a": 0.002,
+        "role": "signal"
+      },
+      "VM": {
+        "range_v": [
+          1.49,
+          1.51
+        ],
+        "source_ohm": 5,
+        "budget_a": 0.004,
+        "role": "reference"
+      }
+    },
+    "outputs": [
+      "AVG",
+      "LR",
+      "FB",
+      "TW"
+    ],
+    "calibration": [
+      {
+        "A": 1.5,
+        "B": 1.5,
+        "C": 1.5,
+        "D": 1.5,
+        "VM": 1.5,
+        "AVG": 1.5,
+        "LR": 1.5,
+        "FB": 1.5,
+        "TW": 1.5
+      },
+      {
+        "A": 2.5,
+        "B": 1.5,
+        "C": 1.5,
+        "D": 1.5,
+        "VM": 1.5,
+        "AVG": 1.75,
+        "LR": 1.25,
+        "FB": 1.75,
+        "TW": 1.75
+      },
+      {
+        "A": 1.5,
+        "B": 2.5,
+        "C": 1.5,
+        "D": 1.5,
+        "VM": 1.5,
+        "AVG": 1.75,
+        "LR": 1.75,
+        "FB": 1.75,
+        "TW": 1.25
+      },
+      {
+        "A": 1.5,
+        "B": 1.5,
+        "C": 2.5,
+        "D": 1.5,
+        "VM": 1.5,
+        "AVG": 1.75,
+        "LR": 1.25,
+        "FB": 1.25,
+        "TW": 1.25
+      },
+      {
+        "A": 1.5,
+        "B": 1.5,
+        "C": 1.5,
+        "D": 2.5,
+        "VM": 1.5,
+        "AVG": 1.75,
+        "LR": 1.75,
+        "FB": 1.25,
+        "TW": 1.75
+      },
+      {
+        "A": 1.5,
+        "B": 1.5,
+        "C": 1.5,
+        "D": 1.5,
+        "VM": 1.51,
+        "AVG": 1.5,
+        "LR": 1.51,
+        "FB": 1.51,
+        "TW": 1.51
+      }
+    ],
+    "window_v": [
+      0.1,
+      3.15
+    ],
+    "worst_error_v": 0.085,
+    "loads": [
+      {
+        "ohm": 200000,
+        "f": 5e-11,
+        "error_v": 0.018
+      },
+      {
+        "ohm": 100000,
+        "f": 1e-10,
+        "error_v": 0.033
+      }
+    ],
+    "resistors_ohm": [
+      22,
+      33,
+      47,
+      1000,
+      2000,
+      2200,
+      3000,
+      3300,
+      4700,
+      6800,
+      10000,
+      12000,
+      18000,
+      47000
+    ],
+    "capacitors_f": [
+      1e-9,
+      2.2e-9
+    ],
+    "r_tol": 0.01,
+    "c_tol": 0.05,
+    "supply": {
+      "net": "V5",
+      "v": 5,
+      "headroom_v": 0.1,
+      "max_drive_a": 0.002
+    },
+    "band": {
+      "pass_hz": 1000,
+      "stop_hz": 500000,
+      "pass_db": 0.6,
+      "stop_db": 12
+    },
+    "settling": {
+      "after_s": 0.000035,
+      "error_v": 0.01,
+      "transition_s": 0.000001
+    }
+  }
+}

@@ -1,0 +1,603 @@
+{
+  "schema": "hardware-experience-v1",
+  "lessons": [
+    {
+      "id": "input-capacitance-sum",
+      "when": [
+        "跨阻放大",
+        "光电二极管",
+        "光电流+放大",
+        "TIA+带宽"
+      ],
+      "studies": [
+        "tia-stage"
+      ],
+      "level": "原厂算例复核",
+      "source": "SBOA220B p.2 步骤 3",
+      "failure": "示例分项 11、2、1 pF 与印刷合计 13 pF 不符。",
+      "action": "先核差模、共模、结电容是否重叠。按分项得到 14 pF，再计布线，反馈寄生另算。",
+      "test": "固定反馈网络，改变结电容和偏置。比较带宽、峰化和最大光阶跃恢复。",
+      "reopen": "换探测器、放大器、反偏或布局后，重验稳定性与噪声。",
+      "readings": [
+        {
+          "id": "LIBD3F1DB5447640381",
+          "page": 438,
+          "sha256": "d3f1db5447640381ad6899ca057c1fc52f3dcbc39ffe665a885146f2a4bdd9d3",
+          "page_sha256": "82b506d100b5451bccde66cb83fb72529ae3b0bc2304cf8bc2866efd291cf101",
+          "edition": "原书第 3 版中文译本，ISBN 9787111760801",
+          "figure": "印刷页 426，图 8.87",
+          "role": "practice",
+          "topic": "analog",
+          "question": "大结电容时比较降低输入等效电容、分级与直接跨阻的偏置和噪声代价。此图并非单运放算式所覆盖的电路。",
+          "terms": [
+            "图 8.87"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hysteresis-loaded",
+      "when": [
+        "开漏+比较器",
+        "比较器+迟滞",
+        "比较器+滞回",
+        "比较器+滞环"
+      ],
+      "studies": [
+        "hysteresis"
+      ],
+      "level": "原厂方法与离线算例",
+      "source": "SNOA997A pp.1–3",
+      "failure": "用高态电源代替反馈支路实际电压，或只看标称阈值，导致双门限看似合格。",
+      "action": "先辨输入极性和输出级。开漏高态把上拉计入，低态用保证 VOL，分开两个方向。",
+      "test": "保持同一组标称值，扫阻值角点、高低态和慢上坡、慢下坡。比较两门限及噪声净余量。",
+      "reopen": "上拉、外部负载、器件输出级或阻值公差变化使旧阈值结论失效。",
+      "readings": [
+        {
+          "id": "LIBD3F1DB5447640381",
+          "page": 198,
+          "sha256": "d3f1db5447640381ad6899ca057c1fc52f3dcbc39ffe665a885146f2a4bdd9d3",
+          "page_sha256": "c721d406babdf6ac05d80c197fb5e99c4a74c1db2f701f4bba560f7204a36454",
+          "edition": "原书第 3 版中文译本，ISBN 9787111760801",
+          "figure": "印刷页 186，图 4.31、4.32",
+          "role": "theory",
+          "topic": "analog",
+          "question": "先用慢过零和带噪输入解释重复翻转，再建立正反馈两态。",
+          "terms": [
+            "图 4.31、4.32"
+          ]
+        },
+        {
+          "id": "LIB8F6C7F3785F8319A",
+          "page": 772,
+          "sha256": "8f6c7f3785f8319a50929f9f63aab8b35cbcc026526c4a6ceb0aa6e752dc15a0",
+          "page_sha256": "09d4d8776b955c78452f28cf96e7dd6a558abb798b702608920eb64276af521e",
+          "edition": "电子版全集第一版，原件含 2018 年代理权声明",
+          "figure": "印刷页 760，图 Section113-10",
+          "role": "practice",
+          "topic": "analog",
+          "question": "把内部迟滞和外加正反馈分开，复核过驱动与上升、下降延时。",
+          "terms": [
+            "图 Section113-10"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "loaded-filter",
+      "when": [
+        "Sallen-Key",
+        "Sallen Key",
+        "二阶+低通",
+        "赛伦凯",
+        "二阶+滤波+源阻",
+        "二阶+巴特沃斯"
+      ],
+      "studies": [
+        "sk-lowpass"
+      ],
+      "level": "原厂方法与离线仿真",
+      "source": "SBOA226 pp.2–3，SLOA049D pp.16–17",
+      "failure": "只算理想极点，忽略上游输出电阻和放大器的有限增益带宽。",
+      "action": "按电路端点匹配电容。第 20-16 图的反馈为 C2，SBOA226 中为 C1。把源阻并入输入臂，重算 Q 与 −3 dB 点。",
+      "test": "比较空载、源阻上界和低阻驱动的幅相响应，扫远阻带与真实负载。",
+      "reopen": "传感器、分压器、前级缓冲或负载改变须重验。",
+      "readings": [
+        {
+          "id": "LIBA56469486BFACE53",
+          "page": 280,
+          "sha256": "a56469486bface533e64a94116c5092c849b11e52ea5125281176286ed825b38",
+          "page_sha256": "e7d5cd14cb9aa54698d12c963183a2fbb677961e94ea2a64dcd43a2d31f88278",
+          "edition": "第 3 版中文译本，ISBN 9787115234230",
+          "figure": "印刷页 267，图 20-16",
+          "role": "theory",
+          "topic": "filters",
+          "question": "确认中点到输出的是反馈电容。不同文献 C1 与 C2 标签相反，必须按所在支路对应。",
+          "terms": [
+            "图 20-16"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "adc-memory",
+      "when": [
+        "切换+ADC",
+        "SAR+建立",
+        "多路+采样",
+        "采样+前一路"
+      ],
+      "studies": [
+        "adc-chain",
+        "acquire"
+      ],
+      "level": "原厂方法与采样实验",
+      "source": "TIPD173，采样保持与驱动建立实验",
+      "failure": "只验证正弦频响，忽略多路满幅跳变后的第一笔。",
+      "action": "把切换死区和转换占用从有效采集窗扣除。沿源阻、通道开关、外接 RC、输入采样电容分项。",
+      "test": "保持总速率不变，倒换相邻通道或延长采集时间，分开反冲残差与固定偏置。",
+      "reopen": "通道顺序、滤波、固件时序或驱动变化时重验。"
+    },
+    {
+      "id": "arc-omission",
+      "when": [
+        "以太网+差分",
+        "网口+布线",
+        "差分+长度",
+        "差分+等长",
+        "圆弧+走线",
+        "PHY+磁件",
+        "AD+线长",
+        "TIDA-010046",
+        "差分+布线",
+        "以太网+布局",
+        "DDR+布局"
+      ],
+      "studies": [],
+      "level": "官方工程与公开表格复算",
+      "source": "TIDUES1A pp.20–23，表 7–10",
+      "failure": "只看直段会严重低估实际铜长。多焊盘网络还可能含支线。",
+      "action": "分开直线、弧长、换层与分叉，先按极性和目标段对齐。",
+      "test": "与同版原厂的对应网段逐条比对，改变弯折形式再核长度；真实验收另计介质和封装。",
+      "reopen": "换层、加保护件、改补偿拐弯或导出算法变化时重算。",
+      "readings": [
+        {
+          "id": "LIB01E52E8263E9D803",
+          "page": 254,
+          "sha256": "01e52e8263e9d803d91870a959ae69acc7be952b0b4dd6e7f8c95b776540024e",
+          "page_sha256": "187fdfb2499220d3571dd977b4fcc2c2fff2169f96df35d59f4ca8f467c6697c",
+          "edition": "版本须按原件版权页或封面核对",
+          "figure": "印刷页 237，图 9.7",
+          "role": "theory",
+          "topic": "si",
+          "question": "经连接器接地脚或另一连接器返回会改变环路。差分线长度不足以判定返回路径。",
+          "terms": [
+            "图 9.7"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "return-arm",
+      "when": [
+        "就地去耦",
+        "去耦+布局",
+        "去耦+回流",
+        "去耦+过孔",
+        "隔离+485",
+        "隔离+RS-485",
+        "旁路+布局",
+        "RS485+隔离",
+        "PMP41015",
+        "电源+去耦"
+      ],
+      "studies": [],
+      "level": "原厂保存板实测几何",
+      "source": "TIDA-00308 / TIDU541A §4.8",
+      "failure": "只缩短信号或电容电源端，另一端绕行甚至串到了隔离另一侧。",
+      "action": "验证电容两端分别属于同一域的电源脚与回脚。只按项目预算限制中心距。",
+      "test": "逐端读焊盘和真实铜，叠放参考面与回流孔。分别检查两侧，不依赖同名地。",
+      "reopen": "层叠、反面装配、开槽或改封装后重新核对两个连接。"
+    },
+    {
+      "id": "fb-node",
+      "when": [
+        "Buck+反馈",
+        "降压+反馈",
+        "反激+补偿",
+        "电源+FB",
+        "开关电源+布局"
+      ],
+      "studies": [
+        "buck-stage"
+      ],
+      "level": "原厂图板与测试报告",
+      "source": "PMP22800 / TIDT291 p.8，PMP41015 / TIDT368 p.8",
+      "failure": "把开关铜皮和小信号反馈混为一个几何优化对象，错误沿用别板波特图。",
+      "action": "固定实际调节点与接收脚，分开输入换流、补偿、反馈小信号回路。",
+      "test": "对照高负载阶跃、反馈脚噪声和实测环路，分别改变回流和补偿，不同时改两个变量。",
+      "reopen": "变更输出网络、磁珠、供电范围、走线或负载后重验。"
+    },
+    {
+      "id": "step-white",
+      "when": [
+        "白模",
+        "STEP+颜色",
+        "STEP+白色",
+        "立创+模型+颜色",
+        "3D+纯白"
+      ],
+      "studies": [],
+      "level": "保存件读回与反例",
+      "source": "altium-library/scripts/check_pin_pad_links.py，board-step-check",
+      "failure": "源预览有色、文件有色名都不能证明最终的几何表面有色。",
+      "action": "比较来源、转换文件、库中嵌件、板中实例四处指纹及有效面样式，区分覆盖色、外链与未知。",
+      "test": "同一实例用独立读取器对照面级绑定和覆盖开关。现场视口未验则单列。",
+      "reopen": "换导出器、转换格式、改 3D Body 或替换库后重新打开最终工件。"
+    },
+    {
+      "id": "archive-pair",
+      "when": [
+        "双表+BOM",
+        "物料档案+归档",
+        "阻容+丢零",
+        "PCB档案",
+        "BOM+含PCB",
+        "BOM+不含PCB"
+      ],
+      "studies": [],
+      "level": "归档副本反例",
+      "source": "bom-material-archive/scripts/verify_archive_batch.py",
+      "failure": "按文件数或哈希放行可能漏掉两份物料表数量不一致、封装前导零丢失、同图号板厚或铜厚字段冲突。",
+      "action": "按同版、物料键和实际字段对照。PCB 独有行另核。未知值不猜，不用编号覆盖相冲突的工艺。",
+      "test": "从最终 CSV/XLSX 两个消费入口回读，再注入一项数量差异验证会被拦截。",
+      "reopen": "更新档案、替代料、板厂工艺或输出格式后重新成对验证。"
+    },
+    {
+      "id": "wiring-proof",
+      "when": [
+        "接线图+交付",
+        "线束+裁线",
+        "WirDoc",
+        "接线图+空端",
+        "接线图+编号"
+      ],
+      "studies": [],
+      "level": "保存文件及回执反例",
+      "source": "hardware/scripts/inspect_saved_wiring.py，check_wiring_labels.py",
+      "failure": "图面有线条而空端缺少去向，或用旧图导出的标注报告代替新图。",
+      "action": "区分端点、是否裁线、智能编号和工艺备注，保留外部铜排、留线等实际处置。",
+      "test": "核两端与 Include Cut，绑定最终图纸摘要，另查框线相交。",
+      "reopen": "调整端点、编号、图签及版次后重导出并复核。"
+    },
+    {
+      "id": "variant-proof",
+      "when": [
+        "变体+判据",
+        "跨阶段+回执",
+        "测点+变体",
+        "ECO+阶段交接"
+      ],
+      "studies": [],
+      "level": "双变体契约回归",
+      "source": "hardware/scripts/system_contract.py，design_flow.py impact",
+      "failure": "原判据 ID 没变，接收位置或限值已改变，旧回执仍被误用。",
+      "action": "按当前变体绑定节点、工况与判据摘要，重验受影响的依赖。",
+      "test": "分别收严一个变体的阈值和修改测点，观察旧回执失效及独立变体保留。",
+      "reopen": "不能因相同名称继承旧的工程结论、签核或操作授权。"
+    }
+  ],
+  "layouts": {
+    "PMP22800": {
+      "when": [
+        "反激+布局",
+        "反激+补偿",
+        "反激+反馈",
+        "Buck+反馈走线",
+        "降压+反馈布局",
+        "电源+采样点+布局"
+      ],
+      "focus": "反馈分压和局部旁路",
+      "action": "从接收脚追至分压中点，确认低端接哪一段地。比较输入高频电容的供电、返回两臂，不能用整片输出铜的中心代替取样点。",
+      "nets": [
+        "NetR24_2",
+        "COMP"
+      ],
+      "pairs": [
+        0,
+        1,
+        5,
+        6
+      ],
+      "exclude": "不能将次级后置降压的 FB 数字当成主反激环路长度，不能沿用原板波特图。",
+      "authority": "https://www.ti.com/tool/PMP22800",
+      "page": 8,
+      "document": "LIBEBB2C99D5940EC49",
+      "edition": "TIDT291 · 2022-06",
+      "archive_sha256": "f33e27bb8973a610b92aa2d30299b324f727fdac9a9071895d007a92ef129b2f",
+      "measure_sha256": "c865e2cca1a4ba6f317d2d53b3b48c06932f348f73056ab711dd645047bce7d6",
+      "board_sha256": "b9d8d0da22e15b0b40da80c8979adbfa087e2ba7b3ef4ed3a8ba342e1ee85978"
+    },
+    "PMP41015": {
+      "when": [
+        "开关电源+布局",
+        "功率回路",
+        "换流回路",
+        "Buck+布局",
+        "降压+去耦",
+        "开关节点+布线",
+        "FB+SW",
+        "电源+热环路"
+      ],
+      "focus": "开关节点、引导电容和输入回路",
+      "action": "按两个开关状态找电流变化部分。从开关器件两端重画到最近有效输入电容的回路，另看 SW 与反馈线耦合、钳位和热扩散。",
+      "nets": [
+        "BOOT",
+        "SW",
+        "FB"
+      ],
+      "pairs": [
+        2,
+        3,
+        6,
+        7
+      ],
+      "exclude": "本例只量次级开关级的几何。不能外推原副边隔离、EMI 或开关尖峰限值。",
+      "authority": "https://www.ti.com/tool/PMP41015",
+      "page": 8,
+      "document": "LIB10E333B6FEA2E7C0",
+      "edition": "TIDT368 · 2024-08",
+      "archive_sha256": "4e99a54b0f9de7bc9bea4cb4e2ffbaf95e3edc2b6da321b0b907753b5ecf5cf8",
+      "measure_sha256": "3d53e93ce8a194412140d51dbe302298f9fc2f5e15377e785b3adbeb5b0048c6",
+      "board_sha256": "a21b6f18222a6c8af0ffc238280cd955c4dfb99225075c9676f6ce3fdeeab1db"
+    },
+    "TIDA-00308": {
+      "when": [
+        "RS485+隔离",
+        "485+隔离",
+        "RS-485+隔离",
+        "半双工+隔离",
+        "数字隔离器+去耦",
+        "隔离接口+布局",
+        "数字隔离+布局"
+      ],
+      "focus": "隔离两侧分域和就地去耦",
+      "action": "逐边找自己的电源脚、旁路和回脚，另查跨栅铜、缝与屏蔽返回路径。爬电与间隙用铜边、封装和实际规范重新判。",
+      "nets": [
+        "TX",
+        "RX"
+      ],
+      "pairs": [
+        0,
+        4,
+        5,
+        6,
+        7
+      ],
+      "exclude": "中心距不能直接作为隔离距离。不得按普通地缝加跨隔离电容。",
+      "authority": "https://www.ti.com/tool/TIDA-00308",
+      "page": 24,
+      "document": "LIBF8FBE14AC82A6F60",
+      "edition": "TIDU541A · 2016-10",
+      "archive_sha256": "33442296e4d980db0652bbe4b37501712b48ddeffbcbbbea5c37b4baedf6f64e",
+      "measure_sha256": "8409b290fa6836185e7451b426814a6e092ef6b22e0ec102b1876540c49ffb59",
+      "board_sha256": "77312b2edfab6d9b17bf85cbc7bfa3cae0c499d98feb31d00ea2e254d1a0721b"
+    },
+    "TIDA-010046-PD": {
+      "when": [
+        "PHY+磁件",
+        "网口+差分",
+        "以太网+布局",
+        "以太网+差分",
+        "PoE+受电端",
+        "MDI+差分",
+        "RJ45+布线",
+        "TIDA-010046+PD"
+      ],
+      "focus": "受电端 PHY 到磁件的两支导体",
+      "action": "对齐原厂表 9 的网络名和范围，计入每条圆弧。记录保护件中间焊盘、过孔和层变换，按目标接口重定时延预算。",
+      "nets": [
+        "TD_P",
+        "TD_N",
+        "RD_P",
+        "RD_N"
+      ],
+      "pairs": [],
+      "exclude": "原厂对照只覆盖这一段，以太网变压器另一侧的长度不能相加作对内时延。",
+      "authority": "https://www.ti.com/tool/TIDA-010046",
+      "page": 21,
+      "document": "LIB9EB7DF188E7E8402",
+      "edition": "TIDUES1A · 2020-02",
+      "archive_sha256": "8e69cecbb7074fd73a65d7b7a25678662b6b975eafbc0fcede901a44ce649182",
+      "measure_sha256": "c9d6038c6ee11b3ab31bc88a5a9ee1d1e60495ab88aa2cb5bf5b36b09373d6c8",
+      "board_sha256": "532b165b3f1acfa8cdf44ce17b4fe2967f0a536bb03189dfca8b8c368b0f876a"
+    },
+    "TIDA-010046-PSE": {
+      "when": [
+        "以太网+磁件",
+        "PoE+供电端",
+        "网口+磁件",
+        "PSE+PHY",
+        "TIDA-010046+PSE"
+      ],
+      "focus": "供电端两组 PHY 和磁件外侧",
+      "action": "分开输入端、输出端和接口侧，按两端焊盘核实极性。文档表 7 后缀 N 与工程 M 的对应只限这块板和已核的这两根网。",
+      "nets": [
+        "TD_IN_P",
+        "TD_IN_M",
+        "RD_OUT_P",
+        "RD_OUT_M"
+      ],
+      "pairs": [],
+      "exclude": "同名端口或相似负端后缀不得自动全局重命名。图纸、报告和 PCB 必须同一版。",
+      "authority": "https://www.ti.com/tool/TIDA-010046",
+      "page": 20,
+      "document": "LIB9EB7DF188E7E8402",
+      "edition": "TIDUES1A · 2020-02",
+      "archive_sha256": "8e69cecbb7074fd73a65d7b7a25678662b6b975eafbc0fcede901a44ce649182",
+      "measure_sha256": "d816e3dd8af3ace48415030510c7e890fb8d40cd7f10448c93d7adc43deb3b06",
+      "board_sha256": "aed17efa7f2cbe920dfc4c103ac873abf1821b7dee1e48161d9470152bb73233"
+    },
+    "TIDA-01568": {
+      "when": [
+        "DDR+布局",
+        "DDR+走线",
+        "DDR3L",
+        "AM335x",
+        "SoC+多层板",
+        "DDR+时序",
+        "六层板+扇出",
+        "DDR+等长",
+        "DDR+布线"
+      ],
+      "focus": "六层板时钟与字节组扇出",
+      "action": "把时钟、DQS 和数据按接收端和字节分组。核换层时参考平面与就近回流，计入封装和过孔延迟，再按控制器的窗口核收敛。",
+      "nets": [
+        "DDR_CK",
+        "DDR_CKn",
+        "DDR_D0",
+        "DDR_DQS1",
+        "DDR_DQS1n"
+      ],
+      "pairs": [],
+      "exclude": "原板的长度差不是通用限制。不得把跨层导体平面长度直接换成传输时延。",
+      "authority": "https://www.ti.com/tool/TIDA-01568",
+      "page": 25,
+      "document": "LIBDB8CF36F84E902EF",
+      "edition": "TIDUDT4A · 2021-11",
+      "archive_sha256": "3d4689039a4c2f45baab7f79f20279c9cea1912724f4bfdebbb029982f073a9c",
+      "measure_sha256": "dfc7069329c1cdbeed8eeffe5f4dc19b2e39e0782156e99e5beeaeba163b12cc",
+      "board_sha256": "b7517a72207764820919eb127f3679bbd42a46795e052c506ff17c2ae29d91fc"
+    }
+  },
+  "passages": [
+    {
+      "when": [
+        "光敏+电流",
+        "光敏+电压",
+        "光电二极管",
+        "光电流",
+        "光电接收",
+        "光敏二极管",
+        "跨阻放大",
+        "photodiode",
+        "transimpedance"
+      ],
+      "except": [
+        "雪崩",
+        "APD",
+        "交流耦合",
+        "对数放大"
+      ],
+      "guide": "SBOA220B",
+      "also": "input-capacitance-sum"
+    },
+    {
+      "when": [
+        "反相比较器+迟滞",
+        "反相比较器+门限",
+        "比较器+滞回",
+        "比较器+抖动",
+        "比较器+迟滞"
+      ],
+      "except": [
+        "非反相",
+        "窗口比较",
+        "同相比较器"
+      ],
+      "guide": "SNOA997A",
+      "also": "hysteresis-loaded"
+    },
+    {
+      "when": [
+        "二阶+低通",
+        "Sallen-Key",
+        "Sallen Key",
+        "低通+衰减",
+        "赛伦+低通"
+      ],
+      "except": [
+        "高通",
+        "带通"
+      ],
+      "guide": "SLOA049D",
+      "also": "loaded-filter"
+    },
+    {
+      "when": [
+        "多路+采样",
+        "通道+轮流",
+        "通道+切换",
+        "MUX+切换",
+        "复用+通道",
+        "通道+扫描"
+      ],
+      "except": [
+        "串口",
+        "CAN",
+        "射频",
+        "通信通道",
+        "电源通道"
+      ],
+      "guide": "MUX+通道"
+    },
+    {
+      "when": [
+        "运放+容性",
+        "运算放大+负载",
+        "缓冲+容性",
+        "运放+振铃",
+        "运算放大+振荡",
+        "缓冲+负载电容"
+      ],
+      "guide": "SLYT701"
+    },
+    {
+      "when": [
+        "栅极+关断",
+        "栅源+尖峰",
+        "驱动+米勒",
+        "栅极+米勒",
+        "场效应+栅极"
+      ],
+      "guide": "SLVAEQ9"
+    },
+    {
+      "when": [
+        "过孔+焊盘",
+        "钻孔+铜厚",
+        "过孔+铜环",
+        "环宽+孔径"
+      ],
+      "guide": "孔铜+环宽"
+    },
+    {
+      "when": [
+        "差分对+参考",
+        "高速+回流",
+        "差分+回流",
+        "高速+跨缝"
+      ],
+      "guide": "SPRAAR7J+开窗",
+      "also": "arc-omission"
+    },
+    {
+      "when": [
+        "以太网+差分",
+        "网口+磁件",
+        "PoE+差分"
+      ],
+      "guide": "TIDUES1A",
+      "also": "arc-omission"
+    },
+    {
+      "when": [
+        "隔离+RS485",
+        "隔离+RS-485",
+        "隔离+485",
+        "数字隔离+布局"
+      ],
+      "guide": "TIDU541A"
+    }
+  ]
+}

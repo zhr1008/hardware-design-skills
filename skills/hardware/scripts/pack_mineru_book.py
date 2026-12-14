@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from ocr_books import DIGEST, load_books, pages_and_coverage, valid_book_id
+from ocr_books import ASSETS, DIGEST, load_books, pages_and_coverage, valid_book_id
 
 
 def text_parts(value):
@@ -84,7 +84,13 @@ def pack(args):
 
     pages, engine = read_mineru(args.middle_json, args.pdf_pages, raw_labels)
     output = args.output
-    name = f"{args.id}.jsonl.gz"
+    books = load_books(output)
+    if any(key.casefold() == args.id.casefold() and key != args.id for key in books):
+        raise ValueError("已有书目编号只允许使用原始大小写")
+    old = books.get(args.id)
+    name = old["pages_file"] if old else f"{args.id}.jsonl.gz"
+    if old is None and any(book["pages_file"].casefold() == name.casefold() for book in books.values()):
+        raise ValueError("该正文文件名已被另一书目使用")
     book = {"id": args.id, "title": args.title, "edition": args.edition,
             "source_sha256": args.source_sha256, "pdf_pages": args.pdf_pages, "pages_file": name,
             "ocr_engine": engine}
@@ -93,10 +99,6 @@ def pack(args):
     sources = {*args.middle_json, args.page_labels} - {None}
     if {path.resolve() for path in sources} & {catalog.resolve(), payload.resolve()}:
         raise ValueError("索引输出和源文件必须使用不同路径")
-    books = load_books(output)
-    if any(key.casefold() == args.id.casefold() and key != args.id for key in books):
-        raise ValueError("已有书目编号只允许使用原始大小写")
-    old = books.get(args.id)
     if old and any(old[key] != book[key] for key in ("source_sha256", "pdf_pages", "ocr_engine")):
         raise ValueError("该书编号已有不同的原件或 OCR 配置，请使用不同目录或编号")
     if old is None and payload.exists():
@@ -132,9 +134,14 @@ def main():
     parser.add_argument("--source-sha256", required=True)
     parser.add_argument("--pdf-pages", required=True, type=int)
     parser.add_argument("--page-labels", type=Path)
-    parser.add_argument("--output", required=True, type=Path, help="本地索引目录")
+    parser.add_argument("--output", type=Path, help="本地索引目录")
     parser.add_argument("middle_json", nargs="+", type=Path)
     args = parser.parse_args()
+    if args.output is None:
+        if (ASSETS / "manifest.json").is_file():
+            args.output = ASSETS
+        else:
+            parser.error("请用 --output 指定本地 OCR 索引目录")
     if (
         not valid_book_id(args.id) or not DIGEST.fullmatch(args.source_sha256)
         or args.pdf_pages < 1 or not args.title.strip() or not args.edition.strip()

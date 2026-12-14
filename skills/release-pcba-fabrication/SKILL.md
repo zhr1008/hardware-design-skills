@@ -5,6 +5,8 @@ description: Build and verify a vendor-neutral PCB/PCBA manufacturing release fr
 
 # PCBA Fabrication Release
 
+开放任务沿用[工程工作态](../hardware/references/engineering-work.md)的同版输入，已有派发包不重复启动。保存态生成之后核同版原生对象、制造包和面别。缺证回流，裸板、装配与工厂下单分别处理。
+
 涉及写入或派生制造工件时，按[保存态回读](../hardware/references/saved-design-readback.md)逐项核对同版真实工程及原生报告，记录回执、写入结果和实际覆盖。
 
 正式冻结前用 [工程决策](../hardware/references/design-workflow.md) 的 `assess --target fabrication` 核同版工件及证据。首件/量产用独立 `production` 目标，绑定批次、工装和实际测试。校验文件、项目签核、供应商动作分别处理。
@@ -23,6 +25,8 @@ derivative, and retain the deliberate changes to its original reference.
 Release artifacts; do not redesign the circuit or layout inside this stage.
 Read [references/release-checklist.md](references/release-checklist.md) and
 [references/eda-release-adapters.md](references/eda-release-adapters.md).
+
+仅要求生成装配图时，使用 [OutJob 与装配图回读](references/eda-release-adapters.md#altium-装配图和-outjob-回读)，在核完实际导出件后交付。工程源文件归档和工厂订单说明是独立任务。
 
 ## Preflight
 

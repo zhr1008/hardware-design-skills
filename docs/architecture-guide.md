@@ -160,6 +160,16 @@ flowchart TD
 
 ## 跨模块交接
 
+多板接口的电气连接由 `hardware-solution` 维护。器件专项提供端子和配合证据，Altium 建库维护可放置符号及模型，目标 EDA 实施并回读图中的导线。工位接线图从同版接口派生，发现矛盾先回源核定针位，再更新接线图、线束及相关制造工件。 [接线图与线束交付](../skills/hardware/references/wiring-diagrams.md)
+
+| 事实或决定 | 负责入口 |
+| --- | --- |
+| 可测产品要求、系统接口和变体 | `plan-electronic-product` 给要求，`hardware-solution` 接到板和端点，`$hardware` 处理跨域影响、验证范围与权限。 |
+| 料号和采购事实、器件库和档案 | `component-sourcing` 提供料号、渠道和 AD 字段，`altium-library` 负责原生库和放行证据，`bom-material-archive` 负责模板及采购对象分类。 |
+| 同版设计证据、制造产物和订单 | 平台专项读回源工件，`hardware-design-review` 判证据是否足以通过，`manage-pcba-program` 记版本与阶段。`release-pcba-fabrication` 冻结制造资料，`operate-jlcpcb-order` 按实际授权处理供应商操作。 |
+
+共享实现的修复沿所属专项同步。器件选型脚本与数据合同在独立器件仓、硬件随包及本机安装中用同一输入复测。日志、真实项目、私有标准库和 EDA 配置由各运行环境持有。批处理入口负责传参和路径约束，工程判定与数据校验沿用专项实现。
+
 | 交接 | 随工件保留的证据 |
 | --- | --- |
 | 器件交工程库、原理图或 BOM | 完整订购 MPN、渠道料号、原厂资料版次与定位页、脚位到焊盘的映射、关键工况和封装。 |

@@ -1,0 +1,119 @@
+{
+  "schema": "hardware-brief-v1",
+  "id": "SOURCE-SINK",
+  "revision": "A",
+  "variant": "EXAMPLE",
+  "input_kind": "example",
+  "intent": "以有负载的分压与滤波为例，比较直流与交流响应，验证内部接口。",
+  "ports": {
+    "J1": {
+      "pins": [
+        "GND",
+        "IN",
+        "OUT"
+      ],
+      "value": "LAB"
+    }
+  },
+  "blocks": [
+    {
+      "id": "divide",
+      "function": "attenuate",
+      "input": "IN",
+      "output": "MID",
+      "input_v": 5,
+      "input_max_v": 5.1,
+      "target_v": 2.5,
+      "accuracy": 0.04,
+      "ceiling_v": 2.9,
+      "load_ohm": 1000000,
+      "max_bias_a": 0.001,
+      "resistors": [
+        10000
+      ],
+      "r_tol": 0.01,
+      "tests": "external"
+    },
+    {
+      "id": "limit",
+      "function": "lowpass",
+      "input": "MID",
+      "output": "OUT",
+      "resistors": [
+        1000,
+        3300
+      ],
+      "capacitors": [
+        1e-7,
+        2.2e-7
+      ],
+      "r_tol": 0.01,
+      "c_tol": 0.1,
+      "pass_hz": 20,
+      "stop_hz": 10000,
+      "loss_db": 1,
+      "attenuation_db": 12,
+      "tests": "external"
+    }
+  ],
+  "tests": [
+    {
+      "id": "dc",
+      "sources": [
+        {
+          "kind": "V",
+          "pos": "IN",
+          "dc": 5
+        },
+        {
+          "kind": "R",
+          "pos": "OUT",
+          "value": 1000000
+        }
+      ],
+      "stop": 0.06,
+      "step": 0.00001,
+      "metrics": [
+        {
+          "id": "level",
+          "op": "find",
+          "net": "OUT",
+          "at": 0.059,
+          "min": 2.4,
+          "max": 2.6
+        }
+      ]
+    },
+    {
+      "id": "rejection",
+      "mode": "ac",
+      "sources": [
+        {
+          "kind": "V",
+          "pos": "IN",
+          "ac": 1
+        },
+        {
+          "kind": "R",
+          "pos": "OUT",
+          "value": 1000000
+        }
+      ],
+      "start": 5000,
+      "stop": 15000,
+      "points": 3,
+      "metrics": [
+        {
+          "id": "gain",
+          "op": "db",
+          "net": "OUT",
+          "at": 10000,
+          "max": -20
+        }
+      ]
+    }
+  ],
+  "assumptions": [
+    "各级局部筛查不替代整链复算。仅演示建模，未采样真实负载。"
+  ]
+}

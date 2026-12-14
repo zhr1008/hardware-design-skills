@@ -1,0 +1,85 @@
+{
+  "schema": "hardware-target-v1",
+  "id": "DUAL-SENSOR",
+  "input_kind": "example",
+  "revision": "R1",
+  "variant": "OPTIC",
+  "intent": "独立两路输入与两路状态显示",
+  "board": {
+    "layers": 4,
+    "width_mm": 64,
+    "height_mm": 52,
+    "trace_mm": 0.2,
+    "clearance_mm": 0.2,
+    "anchors": {
+      "J1": [
+        16,
+        5
+      ],
+      "J2": [
+        32,
+        47
+      ],
+      "J3": [
+        50,
+        5
+      ]
+    }
+  },
+  "assumptions": [
+    "实验源稳压 4.5 V，源端串阻假设 50 Ω。实验显示仅稳态使用，系统时序和毛刺另验。"
+  ],
+  "requirements": [
+    "给定工况下逐行比对两个输出，量产状态另验。"
+  ],
+  "behavior": {
+    "domain": "logic",
+    "inputs": [
+      "L",
+      "R"
+    ],
+    "outputs": [
+      "ONE",
+      "BOTH_N"
+    ],
+    "truth": [
+      {
+        "L": 0,
+        "R": 0,
+        "ONE": 0,
+        "BOTH_N": 1
+      },
+      {
+        "L": 0,
+        "R": 1,
+        "ONE": 1,
+        "BOTH_N": 1
+      },
+      {
+        "L": 1,
+        "R": 0,
+        "ONE": 1,
+        "BOTH_N": 1
+      },
+      {
+        "L": 1,
+        "R": 1,
+        "ONE": 0,
+        "BOTH_N": 0
+      }
+    ],
+    "rail": "VCC",
+    "vcc_v": 4.5,
+    "high_v": 4.1,
+    "low_v": 0.25,
+    "edge_s": 5e-9,
+    "sample_s": 2.5e-7,
+    "period_s": 0.000001,
+    "load_f": 1e-11,
+    "load_ohm": 10000,
+    "board_f": 4e-12,
+    "receiver_low_max_v": 0.6,
+    "receiver_high_min_v": 3.5
+  },
+  "bench_headers": true
+}

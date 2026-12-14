@@ -12,6 +12,7 @@ outputs/
 .codex-install-source.json
 /skills/hardware/assets/ocr-books/
 /skills/hardware/assets/engineering-library/
+/skills/hardware/硬件工作台*.html
 /skills/hardware/references/library/
 /skills/hardware/scripts/index.db*
 /skills/component-sourcing/assets/standard-passives/

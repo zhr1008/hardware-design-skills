@@ -5,13 +5,28 @@ description: 组织电子硬件综合评审、冻结门禁和板级故障分析�
 
 # 硬件综合评审
 
+陌生故障先把测量伪影列为竞争解释。检查 [机理与独立反证](../hardware/references/coupled-design.md) 的控制量、反证点和实际回读。仅凭相似文献不能定因。多接收器共用输入时对比全接入、负载变化及允许的断接状态，分别记录名义误差和不确定度。
+
+[端口综合](../hardware/references/port-synthesis.md)的验收按原始端口和工况独立重建。交叉核对受限误差、理论反例、数值失败和资料缺失。组合逻辑除稳态复验还要查多输入变化与重汇合风险。
+
+工程包先看[知识使用与证据回流](../hardware/references/altium-multilayer.md)。按 `knowledge-ledger.json` 逐项追溯目标、实际动作和未关闭项，核重选前后相同判据，缺少编译、覆盖、实测或工艺依据时只确认已覆盖范围。
+
+工作态实测或仿真出现反证，按[观测回流](../hardware/references/design-realization.md)重绑基线和测试点。用原始 CSV 与 `bench-check` 核身份和单位，带不确定度复判。边界跨越时补测，明确越界方可否决原参数，未观测项保持开放。
+
+开放任务沿用[工程工作态](../hardware/references/engineering-work.md)的同版输入，已有派发包不重复启动。独立核实最能推翻当前决定的原文、实物或仿真。用区分实验回传反例，跨界不确定度先列待证。
+
+跨域复核从[工作态指标](../hardware/references/working-design-loop.md)中挑最可能推翻结论的一项。明确候选、物理量、工况、测法和不确定度，联算写明 `metric`。工况或摘要变化先重验，避免实测单点合格掩盖其他条件失效。
+
 直接任务走现有专项。开放式任务沿用工作态台账，正式交接才按[系统契约和一页协议](../hardware/references/system-contract.md)固定共享事实。读取同基线台账的目标、候选、关键假设、证据和下一步。提交结论前用独立工件或方法挑战决定性假设，将反例和缺口回传到源头决定，给可执行的复验。
 
 按 [工程决策](../hardware/references/design-workflow.md) 分辨单项读回、正式评审、验收和 Bring-up。先核触发风险、模式覆盖与反证。排障保留竞争假设、原始波形和伪影，给最小区分实验。正式 Go 范围须有 `assess` 与独立签核。
 
+正式跨学科评审按需求或对象稳定身份分别给出实施状态、证据覆盖和验证状态。优先用本地可见工件复判旧“缺资料”项，留出未取得的实物、工况和版本证据。不要用位号占位符合并尚未编号的不同实例。工程问题、整改关闭和项目签核分别记录。
 做正式验收时，按[模型与实测对齐](references/simulation-correlation.md)核条件和偏差。首次上电、重复故障与测量伪影按[联调排障](references/bring-up-troubleshooting.md)规定的探点交接。已有台架记录可用 `check_bench_results.py --formal`。
 
 综合评审需按 [工程核验与交接](../hardware/references/engineering-verification.md) 复核已采用的限值、工况和单项证据。区间跨限、模型覆盖不足、资格未覆盖实际料号或故障覆盖缺证时保留待验证项。
+
+编制测试大纲或验收报告时，按[台架可执行性](references/bring-up-troubleshooting.md#测试大纲与台架可执行性)核现场设备、接线分支和每条原始试验要求，再用相同测试 ID 对照大纲和报告。仅分析已有数据时直接按测量合同核验。
 
 ADC 前端或 PI/PDN 的证据按 [工程预算](../hardware/references/engineering-budgets.md) 回读。用工件版本、测点、工况和判据核对综合结论；一阶估算、采样筛查、仿真和实测分别记录。
 

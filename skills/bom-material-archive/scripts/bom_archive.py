@@ -1,4 +1,4 @@
-"""Map an electronic BOM to the material archive template and verify the CSV."""
+"""生成含 PCB 和不含 PCB 的两份物料档案 CSV，并读回校验。"""
 
 import argparse
 import csv
@@ -14,6 +14,10 @@ from zipfile import BadZipFile
 
 
 DEFAULT_TEMPLATE = Path(__file__).resolve().parents[1] / "assets" / "物料档案_模板V1.csv"
+V1_MATERIAL_CATEGORIES = frozenset({
+    "外购成件", "电子元器件", "标准紧固件", "辅料", "外协结构件", "包装箱",
+    "办公用品", "PCB", "成品", "组件", "PCBA",
+})
 ALIASES = {
     "名称": ("物料名称", "器件名称", "Component Name", "Name"),
     "规格": ("规格值", "Value", "Specification"),
@@ -34,6 +38,7 @@ IDENTIFIER_FIELDS = {"编码", "型号", "封装", "位号", "MPN料号", "图�
 PLACEHOLDERS = {"待核实", "待核查", "待核对", "待确认", "未录入", "未标注"}
 LCSC_CODE = re.compile(r"C[0-9]+\Z")
 DNP_FALSE = {"", "0", "0.0", "false", "no", "n", "否"}
+DNP_TRUE = {"1", "1.0", "true", "yes", "y", "是", "dnp", "dnf", "不贴装", "不装"}
 
 
 def read_json(path):
@@ -180,10 +185,85 @@ def fill_existing_part(record, index, issues, row):
     return False
 
 
-def prepare_rows(source, source_width, output, mapping, evidence, is_v1, header_row):
+def v1_category_index(payload):
+    if not isinstance(payload, dict) or payload.get("reviewed") is not True or not isinstance(payload.get("materials"), list):
+        raise ValueError("V1 分类依据需提供 reviewed: true 和 materials 数组。")
+    index = {}
+    for material in payload["materials"]:
+        if not isinstance(material, dict):
+            raise ValueError("每条 V1 分类依据须为 JSON 对象。")
+        values = [material.get(key) for key in ("mpn", "brand", "category", "source")]
+        if not all(isinstance(value, str) and value and value.strip() == value for value in values):
+            raise ValueError("每条 V1 分类依据须有完整 mpn、brand、category、source 文本。")
+        mpn, brand, category, source = values
+        if category not in V1_MATERIAL_CATEGORIES:
+            raise ValueError(f"型号 {mpn} 的分类依据使用了无效 V1 大类 {category}。")
+        if (mpn, brand) in index:
+            raise ValueError(f"型号 {mpn}、品牌 {brand} 的 V1 分类依据重复。")
+        index[mpn, brand] = (category, source)
+    return index
+
+
+def v1_category_issue(record, row, categories):
+    actual = record.get("大类", "")
+    if actual not in V1_MATERIAL_CATEGORIES:
+        return {"row": row, "field": "大类", "code": "invalid_v1_material_category", "value": actual}
+    model = record.get("型号") or record.get("规格", "")
+    brand = record.get("品牌", "")
+    confirmed = categories.get((model, brand))
+    if confirmed and actual != confirmed[0]:
+        return {"row": row, "field": "大类", "code": "v1_material_category_conflict", "value": actual,
+                "expected": confirmed[0], "model": model, "brand": brand, "source": confirmed[1]}
+    return None
+
+
+def is_pcb(record):
+    return (
+        any(record.get(field, "").strip().upper() == "PCB" for field in ("名称", "大类", "小类"))
+        or not record.get("位号") and record.get("型号", "").strip().upper().endswith("-PCB")
+    )
+
+
+def check_v1_fields(record, row, issues, profile):
+    required = ["名称", "型号", "规格"]
+    if not is_pcb(record):
+        required.append("品牌")
+    if record.get("大类") == "电子元器件":
+        required.extend(("封装", "位号"))
+    for field in required:
+        if not record.get(field, "").strip():
+            issues.append({"row": row, "field": field, "code": "missing_required_field"})
+
+    quantity = record.get("数量", "").strip()
+    if (quantity or profile == "bom-import") and not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", quantity):
+        issues.append({"row": row, "field": "数量", "code": "invalid_quantity", "value": quantity})
+    status = record.get("状态", "").strip()
+    if status and status not in {"启用", "启动"}:
+        issues.append({"row": row, "field": "状态", "code": "invalid_v1_status", "value": status})
+    elif not status:
+        dnp = record.get("DNP")
+        if dnp is None:
+            saved_flags = {segment[4:].strip().casefold() for segment in record.get("备注", "").split(" | ")
+                           if segment.startswith("DNP=")}
+            not_fitted = bool(saved_flags) and saved_flags <= DNP_TRUE
+        else:
+            not_fitted = dnp.strip().casefold() in DNP_TRUE
+        if not not_fitted:
+            issues.append({"row": row, "field": "状态", "code": "missing_required_field"})
+    if record.get("大类") == "外协结构件":
+        drawing = record.get("图号", "").strip()
+        if drawing and drawing != record.get("型号", "").strip():
+            issues.append({"row": row, "field": "型号", "code": "drawing_model_conflict", "expected": drawing})
+
+
+def prepare_rows(source, source_width, output, mapping, evidence, is_v1, header_row, pcb_fields=None, *,
+                 categories=None, profile="archive-pair"):
     records = []
     issues = []
     filled = 0
+    pcb_found = False
+    categories = categories or {}
+    pcb_fields = pcb_fields or {}
     previous_level = None
     for line, raw in enumerate(source, header_row + 1):
         cells = [cell[0] if isinstance(cell, tuple) else cell for cell in raw]
@@ -202,57 +282,100 @@ def prepare_rows(source, source_width, output, mapping, evidence, is_v1, header_
         metadata = [f"{field}={record[field]}" for field in ("DNP", "变体") if record.get(field) and field not in output]
         if metadata:
             record["备注"] = " | ".join(part for part in (record.get("备注", ""), *metadata) if part)
-        if record.get("封装") in {"201", "402", "603", "805"}:
+        if record.get("封装", "").strip() in {"201", "402", "603", "805"}:
             issues.append({"row": line, "field": "封装", "code": "package_padding_unknown"})
+        board = is_pcb(record)
+        if board:
+            pcb_found = True
+            for field, value in pcb_fields.items():
+                if not record.get(field) and value:
+                    record[field] = value
         if is_v1:
-            if "单位" not in mapping and record.get("数量"):
+            if not record.get("单位") and record.get("数量"):
                 record["单位"] = "PCS"
-            if "大类" not in mapping and record.get("位号"):
-                record["大类"] = "电子元器件"
+            if board and not record.get("大类"):
+                record["大类"] = "PCB"
+            if issue := v1_category_issue(record, line, categories):
+                issues.append(issue)
             if "状态" not in mapping and record.get("DNP", "").strip().casefold() in DNP_FALSE:
                 record["状态"] = "启用"
-        level = record.get("层级", "")
-        if level:
-            if not re.fullmatch(r"[0-9]+", level):
-                issues.append({"row": line, "code": "unrecognized_level"})
+            check_v1_fields(record, line, issues, profile)
+        if profile == "archive-pair":
+            record["层级"] = "1"
+            if board and record.get("型号"):
+                record["型号"] = re.sub(r"(?:-PCB)+$", "", record["型号"], flags=re.IGNORECASE) + "-PCB"
+        level = record.get("层级", "").strip()
+        if level or profile == "bom-import":
+            if not re.fullmatch(r"[1-5]" if is_v1 else r"[0-9]+", level):
+                issues.append({"row": line, "field": "层级", "code": "unrecognized_level", "value": level})
                 previous_level = None
             else:
                 current_level = int(level)
-                if (previous_level is None and not records and current_level > 1
-                        or previous_level is not None and current_level > previous_level + 1):
-                    issues.append({"row": line, "code": "hierarchy_gap"})
+                if ((previous_level is None and (not records or profile == "bom-import") and current_level > 1)
+                        or (previous_level is not None and current_level > previous_level + 1)):
+                    issues.append({"row": line, "field": "层级", "code": "hierarchy_gap", "value": level})
                 previous_level = current_level
         elif previous_level is not None:
-            issues.append({"row": line, "code": "missing_level"})
+            issues.append({"row": line, "field": "层级", "code": "missing_level"})
             previous_level = None
-        if evidence is not None:
+        if evidence is not None and not board:
             filled += fill_existing_part(record, evidence, issues, line)
-        records.append([record.get(field, "") for field in output])
+        records.append(record)
     if not records:
         raise ValueError("找不到可转换的 BOM 记录。")
-    return records, filled, issues
+    if profile == "archive-pair" and not pcb_found:
+        board = {field: value or "" for field, value in pcb_fields.items()}
+        board.update({"名称": board.get("名称") or "PCB", "大类": "PCB", "小类": "PCB",
+                      "单位": "PCS", "状态": "启用", "数量": "1", "层级": "1"})
+        if board.get("型号"):
+            board["型号"] = re.sub(r"(?:-PCB)+$", "", board["型号"], flags=re.IGNORECASE) + "-PCB"
+        check_v1_fields(board, "PCB", issues, profile)
+        records.insert(0, board)
+    with_pcb = [[record.get(field, "") for field in output] for record in records]
+    without_pcb = [[record.get(field, "") for field in output] for record in records if not is_pcb(record)]
+    return with_pcb, without_pcb, filled, issues
 
 
-def output_csv(path, rows):
-    if path.suffix.casefold() != ".csv":
-        raise ValueError("输出须以 .csv 结尾。")
-    if path.exists() or path.is_symlink():
-        raise FileExistsError(f"输出文件已存在，请另选路径。{path}")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary_path = None
+def output_csv_pair(outputs):
+    paths = [path.resolve() for path, _ in outputs]
+    if len(set(paths)) != len(paths):
+        raise ValueError("含 PCB 与不含 PCB 的输出须使用不同路径。")
+    for path, _ in outputs:
+        if path.suffix.casefold() != ".csv":
+            raise ValueError("输出须以 .csv 结尾。")
+        if path.exists() or path.is_symlink():
+            raise FileExistsError(f"输出文件已存在，请另选路径。{path}")
+    temporary_paths = []
+    installed = []
     try:
-        with NamedTemporaryFile(mode="w", encoding="utf-8-sig", newline="", dir=path.parent, delete=False) as temporary:
-            temporary_path = Path(temporary.name)
-            csv.writer(temporary, lineterminator="\r\n").writerows(rows)
-        with temporary_path.open(encoding="utf-8-sig", newline="") as file:
-            if list(csv.reader(file, strict=True)) != rows:
-                raise ValueError("CSV 读回与目标行不一致。")
-        if os.name == "nt":
-            temporary_path.rename(path)
-        else:
-            os.link(temporary_path, path)
+        for path, rows in outputs:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with NamedTemporaryFile(mode="w", encoding="utf-8-sig", newline="", dir=path.parent, delete=False) as temporary:
+                temporary_path = Path(temporary.name)
+                temporary_paths.append(temporary_path)
+                csv.writer(temporary, lineterminator="\r\n").writerows(rows)
+            with temporary_path.open(encoding="utf-8-sig", newline="") as file:
+                if list(csv.reader(file, strict=True)) != rows:
+                    raise ValueError("CSV 读回与目标行不一致。")
+        for (path, _), temporary_path in zip(outputs, temporary_paths):
+            info = temporary_path.stat()
+            if os.name == "nt":
+                temporary_path.rename(path)
+            else:
+                os.link(temporary_path, path)
+            installed.append((path, info))
+    except OSError:
+        for path, expected in installed:
+            try:
+                current = path.stat()
+            except FileNotFoundError:
+                continue
+            if (current.st_dev, current.st_ino, current.st_size, current.st_mtime_ns) == (
+                    expected.st_dev, expected.st_ino, expected.st_size, expected.st_mtime_ns):
+                path.unlink()
+        raise
     finally:
-        if temporary_path is not None:
+        for temporary_path in temporary_paths:
             temporary_path.unlink(missing_ok=True)
 
 
@@ -264,7 +387,15 @@ def main():
     parser.add_argument("--template", type=Path, default=DEFAULT_TEMPLATE, help="首行为字段的 CSV 模板")
     parser.add_argument("--column-map", type=Path, help="目标列到源列的 JSON 映射")
     parser.add_argument("--evidence", type=Path, help="经核对的器件证据 JSON")
-    parser.add_argument("--output", type=Path, help="写入新 CSV，省略则仅预检")
+    parser.add_argument("--category-evidence", type=Path, help="按型号和品牌确认的 V1 大类依据 JSON")
+    parser.add_argument("--profile", choices=("archive", "archive-pair", "bom-import"),
+                        help="单份档案、含/不含 PCB 单层双表，或保留层级的 V1 BOM 导入")
+    parser.add_argument("--output", type=Path, help="新 CSV 路径，省略则仅预检")
+    parser.add_argument("--output-without-pcb", type=Path, help="双表模式的不含 PCB 路径")
+    parser.add_argument("--pcb-model", help="PCB 原始型号，自动追加 -PCB；用于补建 PCB 行或补空值")
+    parser.add_argument("--pcb-name", help="补建 PCB 行的名称，默认 PCB")
+    parser.add_argument("--pcb-spec", help="PCB 真实技术规格，用于补建或补空值")
+    parser.add_argument("--pcb-brand", help="PCB 品牌，可留空；填写时采用已确认的真实品牌")
     parser.add_argument("--details", action="store_true", help="输出全部警告，默认仅首 12 项")
     args = parser.parse_args()
     if args.header_row < 1:
@@ -273,18 +404,54 @@ def main():
         source_header, source = read_source(args.input, args.sheet, args.header_row)
         source_fields = validate_header(source_header, "输入")
         target_fields = validate_header(read_csv(args.template, 1)[0], "模板")
+        if args.output_without_pcb and not args.output:
+            raise ValueError("--output-without-pcb 须与 --output 一起使用。")
         overrides = read_json(args.column_map) if args.column_map else {}
         mapping = resolve_columns(source_fields, target_fields, overrides)
         evidence = evidence_index(read_json(args.evidence)) if args.evidence else None
         if evidence is not None and "MPN料号" not in target_fields:
             raise ValueError("补 C 号需要模板的 MPN料号列。")
-        use_v1 = args.template.resolve() == DEFAULT_TEMPLATE.resolve()
-        rows, filled, issues = prepare_rows(source, len(source_fields), target_fields, mapping, evidence, use_v1,
-                                            args.header_row)
+        use_v1 = target_fields == read_csv(DEFAULT_TEMPLATE, 1)[0]
+        if args.category_evidence and not use_v1:
+            raise ValueError("--category-evidence 适用于 V1 模板。")
+        categories = v1_category_index(read_json(args.category_evidence)) if args.category_evidence else {}
+        pcb_fields = {"型号": args.pcb_model, "名称": args.pcb_name,
+                      "规格": args.pcb_spec, "品牌": args.pcb_brand}
+        pair_requested = bool(args.output_without_pcb or any(pcb_fields.values()))
+        pair_name = args.output and args.output.stem.endswith("_含PCB")
+        profile = args.profile or ("archive-pair" if pair_requested or pair_name else "archive")
+        if pair_requested and profile != "archive-pair":
+            raise ValueError("不含 PCB 的输出路径和 PCB 补项参数需要 archive-pair 模式。")
+        if profile != "archive" and not use_v1:
+            raise ValueError("archive-pair 和 bom-import 适用于 V1 模板。")
+        rows, without_pcb, filled, issues = prepare_rows(
+            source, len(source_fields), target_fields, mapping, evidence, use_v1, args.header_row, pcb_fields,
+            categories=categories, profile=profile)
+        block_codes = {"missing_required_field", "invalid_v1_material_category", "v1_material_category_conflict",
+                       "invalid_quantity", "invalid_v1_status", "drawing_model_conflict"}
+        if use_v1:
+            block_codes.update({"package_padding_unknown", "existing_part_conflict"})
+        if profile == "bom-import":
+            block_codes.update({"unrecognized_level", "hierarchy_gap", "missing_level"})
+        blockers = [issue for issue in issues if issue["code"] in block_codes]
+        export_ready = not blockers
+        outputs = None
         if args.output:
-            output_csv(args.output, [target_fields, *rows])
-        report = {"status": "verified" if args.output else "preview", "rows": len(rows),
+            if not export_ready:
+                error = "请按问题明细核对 V1 数据后再导出。"
+                print(json.dumps({"status": "error", "error": error,
+                                  "issues": blockers}, ensure_ascii=False), file=sys.stderr)
+                return 2
+            targets = [(args.output, [target_fields, *rows])]
+            if profile == "archive-pair":
+                stem = re.sub(r"_含PCB$", "", args.output.stem)
+                other = args.output_without_pcb or args.output.with_name(stem + "_不含PCB.csv")
+                targets.append((other, [target_fields, *without_pcb]))
+                outputs = {"with_pcb": str(args.output.resolve()), "without_pcb": str(other.resolve())}
+            output_csv_pair(targets)
+        report = {"status": "verified" if args.output else "preview", "profile": profile, "rows": len(rows),
                   "output": str(args.output.resolve()) if args.output else None,
+                  "outputs": outputs, "rows_without_pcb": len(without_pcb), "export_ready": export_ready,
                   "mapped_columns": {field: source_fields[index] for field, index in mapping.items()},
                   "unmapped_columns": [field for index, field in enumerate(source_fields) if index not in mapping.values()],
                   "filled_part_codes": filled, "issue_counts": dict(Counter(issue["code"] for issue in issues)),

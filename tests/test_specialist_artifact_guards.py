@@ -353,7 +353,12 @@ class BomGuard(unittest.TestCase):
             root = Path(directory)
             source = root / "bom.csv"
             output = root / "archive.csv"
-            source.write_text("Designator,Qty,DNP\nR1,1,FALSE\nR2,1,0\nR3,1,True\nR4,1,否\n", encoding="utf-8")
+            source.write_text(
+                "名称,型号,规格,品牌,封装,大类,Designator,Qty,DNP\n"
+                + "".join(f"电阻,DEMO-R,10kΩ,示例,0603,电子元器件,{ref},1,{dnp}\n"
+                          for ref, dnp in (("R1", "FALSE"), ("R2", "0"), ("R3", "True"), ("R4", "否"))),
+                encoding="utf-8",
+            )
             result = run_cli(BOM_ARCHIVE, source, "--output", output)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             with output.open(encoding="utf-8-sig", newline="") as handle:

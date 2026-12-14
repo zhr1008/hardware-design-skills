@@ -1,0 +1,232 @@
+{
+  "schema": "hardware-brief-v1",
+  "revision": "P1",
+  "variant": "TEACHING",
+  "input_kind": "example",
+  "stock": {
+    "boards": 1
+  },
+  "board": {
+    "width_mm": 32,
+    "height_mm": 24
+  },
+  "ports": {
+    "J1": {
+      "pins": [
+        "GND",
+        "INPUT",
+        "OUTPUT"
+      ],
+      "value": "SIGNAL"
+    }
+  },
+  "id": "PIN-EXAMPLE",
+  "intent": "滤除仪表输入 1.6 kHz 的单频干扰，核匹配容差、加载及并联支路。",
+  "parts": {
+    "R1": {
+      "kind": "R",
+      "pins": [
+        "INPUT",
+        "TR"
+      ],
+      "value": 2200,
+      "tolerance": 0.01,
+      "package": "R0603"
+    },
+    "R2": {
+      "kind": "R",
+      "pins": [
+        "TR",
+        "OUTPUT"
+      ],
+      "value": 2200,
+      "tolerance": 0.01,
+      "package": "R0603"
+    },
+    "R3": {
+      "kind": "R",
+      "pins": [
+        "TC",
+        "GND"
+      ],
+      "value": 2200,
+      "tolerance": 0.01,
+      "package": "R0603"
+    },
+    "R4": {
+      "kind": "R",
+      "pins": [
+        "TC",
+        "GND"
+      ],
+      "value": 2200,
+      "tolerance": 0.01,
+      "package": "R0603"
+    },
+    "C1": {
+      "kind": "C",
+      "pins": [
+        "INPUT",
+        "TC"
+      ],
+      "value": 1e-7,
+      "tolerance": 0.1,
+      "package": "C0603"
+    },
+    "C2": {
+      "kind": "C",
+      "pins": [
+        "TC",
+        "OUTPUT"
+      ],
+      "value": 1e-7,
+      "tolerance": 0.1,
+      "package": "C0603"
+    },
+    "C3": {
+      "kind": "C",
+      "pins": [
+        "TR",
+        "GND"
+      ],
+      "value": 1e-7,
+      "tolerance": 0.1,
+      "package": "C0603"
+    },
+    "C4": {
+      "kind": "C",
+      "pins": [
+        "TR",
+        "GND"
+      ],
+      "value": 1e-7,
+      "tolerance": 0.1,
+      "package": "C0603"
+    }
+  },
+  "tests": [
+    {
+      "id": "ac100",
+      "mode": "ac",
+      "sources": [
+        {
+          "kind": "V",
+          "pos": "INPUT",
+          "dc": 0,
+          "ac": 1,
+          "series_ohm": 50
+        },
+        {
+          "kind": "R",
+          "pos": "OUTPUT",
+          "value": 1000000
+        }
+      ],
+      "start": 50,
+      "stop": 150,
+      "points": 3,
+      "metrics": [
+        {
+          "id": "gain",
+          "net": "OUTPUT",
+          "op": "db",
+          "at": 100,
+          "min": -1
+        }
+      ]
+    },
+    {
+      "id": "ac1600",
+      "mode": "ac",
+      "sources": [
+        {
+          "kind": "V",
+          "pos": "INPUT",
+          "dc": 0,
+          "ac": 1,
+          "series_ohm": 50
+        },
+        {
+          "kind": "R",
+          "pos": "OUTPUT",
+          "value": 1000000
+        }
+      ],
+      "start": 800,
+      "stop": 2400,
+      "points": 3,
+      "metrics": [
+        {
+          "id": "gain",
+          "net": "OUTPUT",
+          "op": "db",
+          "at": 1600,
+          "max": -35
+        }
+      ]
+    },
+    {
+      "id": "ac20000",
+      "mode": "ac",
+      "sources": [
+        {
+          "kind": "V",
+          "pos": "INPUT",
+          "dc": 0,
+          "ac": 1,
+          "series_ohm": 50
+        },
+        {
+          "kind": "R",
+          "pos": "OUTPUT",
+          "value": 1000000
+        }
+      ],
+      "start": 10000,
+      "stop": 30000,
+      "points": 3,
+      "metrics": [
+        {
+          "id": "gain",
+          "net": "OUTPUT",
+          "op": "db",
+          "at": 20000,
+          "min": -1
+        }
+      ]
+    }
+  ],
+  "search": [
+    {
+      "refs": [
+        "R1",
+        "R2",
+        "R3",
+        "R4"
+      ],
+      "values": [
+        1000,
+        10000
+      ]
+    },
+    {
+      "refs": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "values": [
+        1e-7,
+        1e-8
+      ]
+    }
+  ],
+  "assumptions": [
+    "双 T 匹配，源 50 Ω，负载 1 MΩ。标称约束不证明宽容差批量。",
+    "教学参数，未接具体工厂、板卡和实测记录。"
+  ],
+  "evidence": [
+    "Analog Devices Basic Linear Design, Ch.8, printed p.8.81, Fig 8.58. Passive limiting case without positive feedback."
+  ]
+}

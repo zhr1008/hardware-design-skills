@@ -42,9 +42,11 @@ def path_name(value):
 
 
 def input_data(spec):
-    if (not isinstance(spec, dict) or set(spec) != {"schema", "netlist", "model_files", "measurements"}
-            or spec["schema"] != SCHEMA):
+    if (not isinstance(spec, dict) or set(spec)-{"compatibility"} != {"schema", "netlist", "model_files", "measurements"}
+            or spec["schema"] != SCHEMA or spec.get("compatibility","native") not in ("native","ps")):
         raise ValueError("仿真输入合同不符")
+    if spec.get("compatibility")=="ps" and not spec["model_files"]:
+        raise ValueError("ps 兼容模式仅用于带明示模型文件的实验")
     deck = path_name(spec["netlist"])
     if not isinstance(spec["model_files"], list):
         raise ValueError("model_files 需要模型文件名列表")
@@ -145,7 +147,8 @@ def read_measures(log, limits):
 
 def run(spec_path, output, executable, timeout):
     spec_raw = spec_path.read_bytes()
-    deck, models, limits = input_data(strict_json(spec_raw))
+    spec = strict_json(spec_raw)
+    deck, models, limits = input_data(spec)
     paths = {name: local_file(spec_path.parent / name) for name in (deck, *models)}
     contents = {name: path.read_bytes() for name, path in paths.items()}
     definitions, conditions = parse_deck(contents, deck, set(models), limits)
@@ -158,10 +161,12 @@ def run(spec_path, output, executable, timeout):
     for name, data in contents.items():
         (work / name).write_bytes(data)
     log = output / "native.log"
-    command = [executable, "-n", "-b", "-o", str(log), str(work / deck)]
+    dialect = spec.get("compatibility","native")
+    compatibility = ["-D","ngbehavior=ps"] if dialect=="ps" else []
+    command = [executable, "-n", *compatibility, "-b", "-o", str(log), str(work / deck)]
     native = {
         "command": command, "engine_version": None, "returncode": None, "solver_status": "not_evaluated",
-        "measurements": {}, "definitions": definitions, "conditions": conditions, "limits": limits,
+        "measurements": {}, "definitions": definitions, "conditions": conditions, "limits": limits, "compatibility": dialect,
     }
     executed = []
     verification = "not_evaluated"
@@ -187,7 +192,15 @@ def run(spec_path, output, executable, timeout):
             else:
                 raw = log.read_text(encoding="utf-8", errors="replace")
                 diagnostics = "\n".join(line for line in raw.splitlines() if not MEASUREMENT_ERROR.match(line))
-                if process.returncode != 0 or SOLVER_FAILURE.search(diagnostics):
+                native["diagnostic_warnings"] = [
+                    line.strip()[:240] for line in diagnostics.splitlines()
+                    if re.match(r"(?i)^\s*warning",line)][:20]
+                mode_mismatch = dialect=="ps" and not re.search(
+                    r"(?im)compatibility modes selected:\s*ps\b",raw)
+                if mode_mismatch:
+                    native["solver_status"] = "failed"
+                    native["error"] = "ngspice 未确认启用指定的 PSpice 模型兼容模式"
+                elif process.returncode != 0 or SOLVER_FAILURE.search(diagnostics):
                     native["solver_status"] = "failed"
                     native["error"] = "原生批处理报错或求解结束状态异常"
                 else:

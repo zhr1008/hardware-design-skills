@@ -1,0 +1,944 @@
+{
+  "schema": "hardware-linked-studies-v1",
+  "studies": {
+    "tia-stage": {
+      "title": "光电流跨阻 · 摆幅、带宽与反馈补偿",
+      "theme": "analog",
+      "linked": [
+        "analog",
+        "filters",
+        "layout",
+        "simulation"
+      ],
+      "fields": {
+        "imax_ua": {
+          "name": "最大单向光电流 µA",
+          "example": 2.4
+        },
+        "span_req": {
+          "name": "最小信号跨度 V",
+          "example": 4.3
+        },
+        "headroom": {
+          "name": "从偏置到保证线性上限的可用余量 V",
+          "example": 4.82
+        },
+        "dc_err_mv": {
+          "name": "偏置、漏电、失调等最大直流误差 mV",
+          "example": 15
+        },
+        "cj_pf": {
+          "name": "结电容上限 pF",
+          "example": 11
+        },
+        "cd_pf": {
+          "name": "运放差模电容上限 pF",
+          "example": 2
+        },
+        "ccm_pf": {
+          "name": "反相端共模电容上限 pF",
+          "example": 1
+        },
+        "stray_pf": {
+          "name": "输入布线寄生上限 pF",
+          "example": 2
+        },
+        "cf_min_pf": {
+          "name": "反馈寄生下限 pF",
+          "example": 0.15
+        },
+        "cf_max_pf": {
+          "name": "反馈寄生上限 pF",
+          "example": 0.45
+        },
+        "gbw_khz": {
+          "name": "保证的最小增益带宽 kHz",
+          "example": 1500
+        },
+        "band_khz": {
+          "name": "所需反馈极点下限 kHz",
+          "example": 20
+        },
+        "rtol": {
+          "name": "反馈电阻含漂移总偏差 %",
+          "example": 1
+        },
+        "ctol": {
+          "name": "反馈电容含工况总偏差 %",
+          "example": 5
+        }
+      },
+      "sweep": "stray_pf",
+      "values": [
+        0,
+        0.5,
+        1,
+        2,
+        5,
+        10,
+        18,
+        30,
+        50
+      ],
+      "formula": "Ci = Cj + Cd + Ccm + Cstray，V跨度 = I·Rf，fp = 1/(2πRfCf)，GBW > (Ci + Cf)/(2πRfCf²)",
+      "boundary": "单向光电流、反相端接近恒定偏置。Ci 与反馈支路寄生分开。按给定偏置余量和单主极点近似初筛，零电流低摆幅、真实相位裕量、噪声和过载恢复须再核。",
+      "revisit": "先确认偏置与结电容工况。反馈下界太高时减输入寄生、增可用带宽或分级，不能只减 Cf。用交流噪声增益与最大阶跃分别核环路和恢复。",
+      "authority": [
+        "https://www.ti.com/lit/an/sboa220b/sboa220b.pdf"
+      ]
+    },
+    "hysteresis": {
+      "title": "反相比较器 · 开漏或推挽双门限",
+      "theme": "analog",
+      "linked": [
+        "analog",
+        "open-drain",
+        "simulation"
+      ],
+      "fields": {
+        "fall_v": {
+          "name": "输入下降时的目标门限 V",
+          "example": 2.2
+        },
+        "rise_v": {
+          "name": "输入上升时的目标门限 V",
+          "example": 2.5
+        },
+        "band_mv": {
+          "name": "每道门限允许的绝对偏差 mV",
+          "example": 70
+        },
+        "noise_mv": {
+          "name": "要求的最小净迟滞 mV",
+          "example": 180
+        },
+        "ref_lo": {
+          "name": "基准下限 V",
+          "example": 2.994
+        },
+        "ref_hi": {
+          "name": "基准上限 V",
+          "example": 3.006
+        },
+        "hi_lo": {
+          "name": "上拉电源或推挽高态下限 V",
+          "example": 2.97
+        },
+        "hi_hi": {
+          "name": "上拉电源或推挽高态上限 V",
+          "example": 3.03
+        },
+        "lo_lo": {
+          "name": "输出低态下限 V",
+          "example": 0
+        },
+        "lo_hi": {
+          "name": "输出低态上限 V",
+          "example": 0.08
+        },
+        "r2_k": {
+          "name": "下分压电阻 kΩ",
+          "example": 500
+        },
+        "pull_k": {
+          "name": "开漏上拉 kΩ，推挽指定 0",
+          "example": 100
+        },
+        "rtol": {
+          "name": "各电阻含漂移总偏差 %",
+          "example": 1
+        },
+        "err_mv": {
+          "name": "失调、内迟滞、偏流与漏电的单边等效误差 mV",
+          "example": 5
+        },
+        "cm_lo": {
+          "name": "共模下限 V",
+          "example": 0.05
+        },
+        "cm_hi": {
+          "name": "共模上限 V",
+          "example": 2.9
+        }
+      },
+      "sweep": "pull_k",
+      "values": [
+        0,
+        1,
+        10,
+        33,
+        47,
+        68,
+        100,
+        180,
+        330
+      ],
+      "formula": "Vth = (Vref/R1 + Vs/Rs)/(1/R1 + 1/R2 + 1/Rs)，开漏高态 Rs = R4 + Rpull，低态或推挽 Rs = R4",
+      "boundary": "正反馈至同相端，信号驱动反相端。开漏高态只允许高阻外部负载，额外分流须重建方程。含阻值、电源、失调的上下门限预算，不覆盖带载 VOH/VOL、传播延时、启动或噪声脉宽。",
+      "revisit": "按输入方向用翻转前状态验算。分别测慢上坡、慢下坡和带噪斜坡，核输出电流、共模、边沿和下级逻辑。无窗口先减误差或改成推挽重算。",
+      "authority": [
+        "https://www.ti.com/lit/ab/snoa997a/snoa997a.pdf"
+      ]
+    },
+    "sk-lowpass": {
+      "title": "单位增益二阶低通 · 极点、Q 与运放初筛",
+      "theme": "filters",
+      "linked": [
+        "filters",
+        "analog",
+        "simulation"
+      ],
+      "fields": {
+        "target_hz": {
+          "name": "目标 −3 dB 频率 Hz",
+          "example": 10000
+        },
+        "freq_tol": {
+          "name": "允许的 −3 dB 频率偏差 %",
+          "example": 8
+        },
+        "q_min": {
+          "name": "允许的最小 Q",
+          "example": 0.66
+        },
+        "q_max": {
+          "name": "允许的最大 Q",
+          "example": 0.76
+        },
+        "r_k": {
+          "name": "两只相等的标称电阻 kΩ",
+          "example": 10
+        },
+        "source_k": {
+          "name": "串联等效源阻上限 kΩ",
+          "example": 0.1
+        },
+        "rtol": {
+          "name": "各电阻总偏差 %",
+          "example": 1
+        },
+        "ctol": {
+          "name": "各电容总偏差 %",
+          "example": 2
+        },
+        "gbw_mhz": {
+          "name": "最小增益带宽 MHz",
+          "example": 10
+        },
+        "sr_vus": {
+          "name": "保证的最小压摆率 V/µs",
+          "example": 5
+        },
+        "peak_v": {
+          "name": "通带所需输出正弦峰值 V",
+          "example": 2.45
+        }
+      },
+      "sweep": "source_k",
+      "values": [
+        0,
+        0.1,
+        0.5,
+        1,
+        2,
+        3,
+        6,
+        10
+      ],
+      "formula": "f0 = 1/(2π√(RaRbCfCg))，Q = √(RaRbCf/Cg)/(Ra+Rb)，Ra = R1 + Rs。按 Q 再求 −3 dB 频率。",
+      "boundary": "只适用于同相单位增益二阶 Sallen-Key，Cf 从电阻中点回到输出，Cg 从同相端接交流参考。源阻在零和上限之间。100 倍带宽取自该算例，只作为升级依据。",
+      "revisit": "复算实际阻容、负载和寄生。高源阻比较前置缓冲与重新分配阻容。用厂商模型扫通带峰值、远阻带泄漏、容性负载与满幅瞬态。",
+      "authority": [
+        "https://www.ti.com/lit/an/sboa226/sboa226.pdf"
+      ]
+    },
+    "adc-chain": {
+      "title": "多路 SAR · 滤波与采集",
+      "theme": "conversion",
+      "linked": [
+        "conversion",
+        "filters",
+        "analog",
+        "mcu",
+        "simulation"
+      ],
+      "fields": {
+        "pass_hz": {
+          "name": "通带边界 Hz",
+          "example": 1000
+        },
+        "stop_hz": {
+          "name": "待抑制频点 Hz",
+          "example": 25000
+        },
+        "loss": {
+          "name": "通带误差上限 dB",
+          "example": 0.5
+        },
+        "atten": {
+          "name": "阻带最小衰减 dB",
+          "example": 30
+        },
+        "r": {
+          "name": "两节 R 标称 Ω",
+          "example": 4700
+        },
+        "c": {
+          "name": "接地 C1 标称 nF",
+          "example": 6.8
+        },
+        "rtol": {
+          "name": "电阻综合偏差 %",
+          "example": 1
+        },
+        "ctol": {
+          "name": "电容综合偏差 %",
+          "example": 5
+        },
+        "bits": {
+          "name": "转换位数 bit",
+          "example": 16
+        },
+        "span": {
+          "name": "满量程 V",
+          "example": 2.5
+        },
+        "step": {
+          "name": "最坏残阶跃 V",
+          "example": 2.5
+        },
+        "lsb": {
+          "name": "建立分配 LSB",
+          "example": 0.5
+        },
+        "channels": {
+          "name": "轮询通道数",
+          "example": 4
+        },
+        "rate": {
+          "name": "每路速率 kS/s",
+          "example": 100
+        },
+        "dead": {
+          "name": "转换与非采集开销 µs",
+          "example": 0.5
+        },
+        "source": {
+          "name": "缓冲与开关等效上限 Ω",
+          "example": 51
+        },
+        "iso": {
+          "name": "ADC 隔离串阻 Ω",
+          "example": 100
+        },
+        "cap": {
+          "name": "采样端等效电容上限 pF",
+          "example": 1038
+        }
+      },
+      "sweep": "rate",
+      "values": [
+        25,
+        50,
+        75,
+        100,
+        125,
+        150,
+        200,
+        250
+      ],
+      "formula": "tacq = 1000 / (N · fs) − tdead，允许残差 = 满量程 × 预算 LSB / 2ⁿ",
+      "boundary": "每路前置滤波已连续运行，通道选择发生在缓冲后。先核最坏相邻通道残余阶跃。被动方案带理想缓冲；二阶跟随器非真实宏模型。若共用慢滤波器位于切换后，需另建全链动态模型。",
+      "revisit": "固定每路速率对照同通道与交替满幅，再只增加采集窗。若仍异常，独立测基准、输出恢复和共模。通阻带不合格应回滤波级，不用固件平均补救。",
+      "authority": [
+        "https://www.analog.com/en/resources/analog-dialogue/articles/demystifying-data-acquisition-systems.html",
+        "https://www.analog.com/en/resources/analog-dialogue/articles/front-end-amp-and-rc-filter-design.html",
+        "https://www.ti.com/lit/an/sloa024b/sloa024b.pdf"
+      ]
+    },
+    "bus-corners": {
+      "title": "开漏总线 · 温漂与并联",
+      "theme": "open-drain",
+      "linked": [
+        "open-drain",
+        "substitution",
+        "mcu",
+        "bench"
+      ],
+      "fields": {
+        "vdd": {
+          "name": "上拉电源上限 V",
+          "example": 3.8
+        },
+        "vol": {
+          "name": "VOL 保证值 V",
+          "example": 0.4
+        },
+        "sink": {
+          "name": "最弱下拉能力 mA",
+          "example": 3
+        },
+        "rise": {
+          "name": "最大 30–70% 上升时间 ns",
+          "example": 300
+        },
+        "cap": {
+          "name": "板上及线缆电容 pF",
+          "example": 281
+        },
+        "probe": {
+          "name": "探头及其他附加电容 pF",
+          "example": 19
+        },
+        "ohm": {
+          "name": "拟选标称阻值 Ω",
+          "example": 1150
+        },
+        "tol": {
+          "name": "初始偏差 %",
+          "example": 1
+        },
+        "ppm": {
+          "name": "温度系数上界 ppm/K",
+          "example": 100
+        },
+        "delta": {
+          "name": "相对基准最大温差 K",
+          "example": 60
+        },
+        "parallel": {
+          "name": "其他上拉等效标称 Ω，0 表示无",
+          "example": 0
+        },
+        "external_tol": {
+          "name": "其他支路全温偏差 %",
+          "example": 0
+        },
+        "leak": {
+          "name": "低电平额外灌流 µA",
+          "example": 0
+        }
+      },
+      "sweep": "delta",
+      "values": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        80,
+        100
+      ],
+      "formula": "R± = R(1 ± tol)(1 ± |TCR|ΔT)，合并并联上下界再核灌流和上升沿",
+      "boundary": "同电源、集中 RC、上拉电阻网络。泄漏按流入低电平的额外负担核，不含高电平漏电、加速器和跨域钳位。候选建议不证明具体阻值可购买。",
+      "revisit": "比较带探头和无探头时的上升沿。若低电平失败，先核并联上拉及最弱灌电流。温漂超限优先检查精度档，再评估分段或降速。",
+      "authority": [
+        "https://www.ti.com/lit/an/slva689a/slva689a.pdf",
+        "https://www.nxp.com/docs/en/user-guide/UM10204.pdf"
+      ]
+    },
+    "spi-link": {
+      "title": "隔离 SPI · 往返与保持",
+      "theme": "mcu",
+      "linked": [
+        "mcu",
+        "si",
+        "protection",
+        "bench"
+      ],
+      "fields": {
+        "mhz": {
+          "name": "SCLK 频率 MHz",
+          "example": 10
+        },
+        "duty_min": {
+          "name": "发射到采样最短占比 %",
+          "example": 45
+        },
+        "duty_max": {
+          "name": "发射到采样最长占比 %",
+          "example": 55
+        },
+        "clk_max": {
+          "name": "正向时钟最大延迟 ns",
+          "example": 16
+        },
+        "clk_min": {
+          "name": "正向时钟最小延迟 ns",
+          "example": 6
+        },
+        "co_max": {
+          "name": "从机时钟至数据有效上限 ns",
+          "example": 15
+        },
+        "co_min": {
+          "name": "从机最早改变延迟 ns",
+          "example": 1
+        },
+        "ret_max": {
+          "name": "反向 MISO 最大延迟 ns",
+          "example": 16
+        },
+        "ret_min": {
+          "name": "反向 MISO 最小延迟 ns",
+          "example": 6
+        },
+        "setup": {
+          "name": "主机建立时间 ns",
+          "example": 5
+        },
+        "hold": {
+          "name": "主机保持时间 ns",
+          "example": 2
+        },
+        "skew": {
+          "name": "剩余偏差和抖动上界 ns",
+          "example": 3
+        },
+        "bits_frame": {
+          "name": "每帧总时钟数",
+          "example": 24
+        },
+        "gap": {
+          "name": "帧间空闲 µs",
+          "example": 0.1
+        },
+        "frames": {
+          "name": "目标帧率 kframe/s",
+          "example": 160
+        }
+      },
+      "sweep": "mhz",
+      "values": [
+        2,
+        4,
+        5,
+        8,
+        10,
+        12,
+        16,
+        20
+      ],
+      "formula": "建立余量 = 最短半周期 − 最慢往返 − 建立 − 偏差；保持看下一次最早改变",
+      "boundary": "相反边沿采样、同向发射边沿每周期一次。每段延迟含相应走线，不重复加飞行时间。首位、CS/片选时序、三态换向和跨时钟域仍需单查。",
+      "revisit": "只改变分频或采样相位，在主机引脚同时捕获 SCLK 与 MISO。若低速通过但吞吐不够，评估返回时钟、局部采集或降低器件延迟。",
+      "authority": [
+        "https://www.ti.com/document-viewer/lit/html/SLLA522",
+        "https://www.ti.com/lit/ug/tidued8/tidued8.pdf",
+        "https://www.ti.com/lit/ab/sbaa241/sbaa241.pdf"
+      ]
+    },
+    "rail-thermal": {
+      "title": "供电链 · 线损、压差与结温",
+      "theme": "power",
+      "linked": [
+        "power",
+        "power-path",
+        "thermal",
+        "bench"
+      ],
+      "fields": {
+        "vin_min": {
+          "name": "电源低限 V",
+          "example": 4.8
+        },
+        "vin_max": {
+          "name": "电源高限 V",
+          "example": 5.25
+        },
+        "vout": {
+          "name": "输出目标 V",
+          "example": 3.3
+        },
+        "vout_tol": {
+          "name": "输出上限与下限偏差 %",
+          "example": 2
+        },
+        "amps": {
+          "name": "最大负载 A",
+          "example": 0.4
+        },
+        "iq": {
+          "name": "静态及地脚电流上限 mA",
+          "example": 1
+        },
+        "dropout": {
+          "name": "全温该负载压差保证上限 V",
+          "example": 0.35
+        },
+        "path": {
+          "name": "电源至稳压器热态回路上限 mΩ",
+          "example": 160
+        },
+        "ambient": {
+          "name": "局部环境上限 °C",
+          "example": 55
+        },
+        "board_rth": {
+          "name": "同板工况有效热阻 K/W",
+          "example": 85
+        },
+        "limit": {
+          "name": "降额后结温上限 °C",
+          "example": 110
+        },
+        "alt_rth": {
+          "name": "备选散热路径有效热阻 K/W",
+          "example": 55
+        }
+      },
+      "sweep": "amps",
+      "values": [
+        0.1,
+        0.2,
+        0.3,
+        0.4,
+        0.5,
+        0.6,
+        0.8
+      ],
+      "formula": "Pin − Pout = (Vin − Vout)Iout + Vin·Iq；低输入核压差，高输入核温升",
+      "boundary": "稳态 LDO。热阻必须来自同铜面、气流和安装边界，候选热路只是待证输入。电源公差与最大压差、电流及热阻须可同时成立。另验启动和瞬态 SOA。",
+      "revisit": "同步测最远 VIN、地脚和 VOUT，区分线路跌落与热降额。只改变散热接触再测稳态，压差不够不能靠散热补偿。",
+      "authority": [
+        "https://www.ti.com/lit/an/slva422a/slva422a.pdf",
+        "https://www.ti.com/lit/an/spra953d/spra953d.pdf"
+      ]
+    },
+    "buck-stage": {
+      "title": "Buck · 电流峰值与纹波",
+      "theme": "power",
+      "linked": [
+        "power",
+        "power-path",
+        "pdn",
+        "thermal"
+      ],
+      "fields": {
+        "vin_min": {
+          "name": "输入低限 V",
+          "example": 18
+        },
+        "vin_max": {
+          "name": "输入高限 V",
+          "example": 30
+        },
+        "vout": {
+          "name": "稳态输出 V",
+          "example": 5
+        },
+        "amps": {
+          "name": "最大负载 A",
+          "example": 3
+        },
+        "light": {
+          "name": "指定最低 CCM 负载 A",
+          "example": 1
+        },
+        "freq": {
+          "name": "开关频率下界 kHz",
+          "example": 400
+        },
+        "freq_max": {
+          "name": "开关频率上界 kHz",
+          "example": 500
+        },
+        "ind": {
+          "name": "热态偏置后电感下界 µH",
+          "example": 6.8
+        },
+        "cap": {
+          "name": "有效输出电容下界 µF",
+          "example": 22
+        },
+        "esr": {
+          "name": "有效 ESR 上界 mΩ",
+          "example": 18
+        },
+        "imax": {
+          "name": "开关限流下界 A",
+          "example": 4
+        },
+        "isat": {
+          "name": "电感可用饱和电流下界 A",
+          "example": 4.3
+        },
+        "dcr": {
+          "name": "热态 DCR 上界 mΩ",
+          "example": 22
+        },
+        "loss": {
+          "name": "绕组铜损预算 W",
+          "example": 0.35
+        },
+        "ripple": {
+          "name": "输出纹波预算 mVpp",
+          "example": 48
+        },
+        "ton": {
+          "name": "所需最小导通时间上界 ns",
+          "example": 90
+        },
+        "toff": {
+          "name": "所需最小关断时间上界 ns",
+          "example": 80
+        }
+      },
+      "sweep": "amps",
+      "values": [
+        1,
+        1.5,
+        2,
+        2.5,
+        3,
+        3.5,
+        4,
+        4.5
+      ],
+      "formula": "ΔIL = Vo(1 − Vo/Vi)/(L f)，Ipk = Io + ΔIL/2，ΔVo ≈ ΔIL(ESR + 1/8fC)",
+      "boundary": "理想连续电流 Buck 初筛。最短脉宽用频率上界，最大电感纹波用频率下界。CCM 条件不成立时相应纹波结论待证。尚未验证闭环、磁芯损耗、最坏短路和开关瞬态。",
+      "revisit": "先核热偏置下 L、C 以及真实脉宽。对照重载、轻载和 DCM。铜损、饱和、纹波分开诊断，换电感后回查补偿和瞬态。",
+      "authority": [
+        "https://www.ti.com/lit/an/slva477b/slva477b.pdf",
+        "https://www.analog.com/en/resources/app-notes/buck-power-stage-design-equations.html"
+      ]
+    },
+    "pad-stack": {
+      "title": "机壳导热 · 压缩与热路",
+      "theme": "mechanical",
+      "linked": [
+        "mechanical",
+        "thermal",
+        "manufacturing"
+      ],
+      "fields": {
+        "gap_min": {
+          "name": "装配间隙最小 mm",
+          "example": 0.85
+        },
+        "gap_max": {
+          "name": "装配间隙最大 mm",
+          "example": 1.05
+        },
+        "thickness": {
+          "name": "导热垫标称厚度 mm",
+          "example": 1.2
+        },
+        "tol": {
+          "name": "厚度双向绝对差 mm",
+          "example": 0.05
+        },
+        "strain_min": {
+          "name": "允许压缩率下限 %",
+          "example": 10
+        },
+        "strain_max": {
+          "name": "允许压缩率上限 %",
+          "example": 35
+        },
+        "area": {
+          "name": "接触面积下限 mm²",
+          "example": 200
+        },
+        "conduct": {
+          "name": "适用导热率下限 W/(m·K)",
+          "example": 3
+        },
+        "other_rth": {
+          "name": "其余串联热阻上界 K/W",
+          "example": 7
+        },
+        "watts": {
+          "name": "最坏耗散 W",
+          "example": 5
+        },
+        "base_temp": {
+          "name": "散热基准温度上界 °C",
+          "example": 60
+        },
+        "limit": {
+          "name": "结温限值 °C",
+          "example": 110
+        }
+      },
+      "sweep": "thickness",
+      "values": [
+        0.9,
+        1,
+        1.1,
+        1.2,
+        1.25,
+        1.3,
+        1.4,
+        1.5
+      ],
+      "formula": "ε = 1 − gap / t，Rpad = gap / (k A)；先判接触，再算导热",
+      "boundary": "单一串联稳态模型。厚度偏差是绝对值，接触热阻计入其余热阻。压缩区间、面压和板弯来自真实材料及装配。越界时不认可热计算结论。",
+      "revisit": "先核公差链和受压面印迹，再比较压紧前后的温升。没有稳定接触，先改基准、厚度或固定结构。",
+      "authority": [
+        "https://www.parker.com/content/dam/Parker-com/Literature/Chomerics/Parker-Chomerics-THERM-A-GAP-PAD-80-Datasheet-CHODS1054.pdf",
+        "https://www.ti.com/lit/an/spra953d/spra953d.pdf"
+      ]
+    },
+    "harness": {
+      "title": "线束 · 回路压降与接点发热",
+      "theme": "wiring",
+      "linked": [
+        "wiring",
+        "power-path",
+        "thermal",
+        "protection"
+      ],
+      "fields": {
+        "vin": {
+          "name": "源端最低电压 V",
+          "example": 12
+        },
+        "need": {
+          "name": "负载最低工作电压 V",
+          "example": 11.5
+        },
+        "amps": {
+          "name": "同时工作电流 A",
+          "example": 6
+        },
+        "length": {
+          "name": "单程线长 m",
+          "example": 2
+        },
+        "area": {
+          "name": "每根有效铜面积 mm²",
+          "example": 1
+        },
+        "rho": {
+          "name": "20 °C 电阻率 nΩ·m",
+          "example": 17.24
+        },
+        "alpha": {
+          "name": "温度系数 /K",
+          "example": 0.00393
+        },
+        "temp": {
+          "name": "最坏导体温度 °C",
+          "example": 85
+        },
+        "contacts": {
+          "name": "回路接触界面总数",
+          "example": 4
+        },
+        "contact": {
+          "name": "每界面老化电阻上限 mΩ",
+          "example": 5
+        },
+        "terminal": {
+          "name": "同时满配端子降额电流 A",
+          "example": 6.5
+        },
+        "wire": {
+          "name": "束内线材降额电流 A",
+          "example": 8
+        },
+        "heat": {
+          "name": "单接点损耗预算 W",
+          "example": 0.2
+        }
+      },
+      "sweep": "amps",
+      "values": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "formula": "Rloop = 2ρ(T)L/A + NRc，Vload = Vin − IRloop，Pc = I²Rc",
+      "boundary": "相同去回线单回路，两端接点计入回路总数。线规和端子降额按同时通流、环境及实际压接，未核过载保护、故障能量、共地或插拔寿命。",
+      "revisit": "分别四线测去线、回线和每个接触界面，在束内同时通流工况复核温升。分开计算单接点与整条回路，不盲目加粗。",
+      "authority": [
+        "https://assets.dam.weidmueller.com/assets/api/1ea9acb1-6173-47de-bf7a-92508902d4e2/Original/MB_KC_TERMINAL_BLOCKS_INSIDE_LABORATORY_EN_Web.pdf",
+        "https://www.ti.com/lit/an/spra953d/spra953d.pdf"
+      ]
+    },
+    "rf-link": {
+      "title": "无线链路 · 方向增益与余量",
+      "theme": "rf",
+      "linked": [
+        "rf",
+        "layout",
+        "emc",
+        "bench"
+      ],
+      "fields": {
+        "frequency": {
+          "name": "频率 MHz",
+          "example": 2400
+        },
+        "distance": {
+          "name": "自由空间距离 m",
+          "example": 100
+        },
+        "tx": {
+          "name": "发射功率 dBm",
+          "example": 0
+        },
+        "gain_tx": {
+          "name": "发射实现增益 dBi",
+          "example": 1
+        },
+        "gain_rx": {
+          "name": "接收实现增益 dBi",
+          "example": 1
+        },
+        "loss_tx": {
+          "name": "发射馈线损耗 dB",
+          "example": 1
+        },
+        "loss_rx": {
+          "name": "接收馈线损耗 dB",
+          "example": 1
+        },
+        "allowance": {
+          "name": "环境及安装附加损耗 dB",
+          "example": 8
+        },
+        "sensitivity": {
+          "name": "对应速率接收灵敏度 dBm",
+          "example": -96
+        },
+        "reserve": {
+          "name": "最小链路预算裕量 dB",
+          "example": 12
+        },
+        "eirp": {
+          "name": "项目 EIRP 限值 dBm",
+          "example": 10
+        }
+      },
+      "sweep": "distance",
+      "values": [
+        10,
+        25,
+        50,
+        75,
+        100,
+        150,
+        200,
+        300
+      ],
+      "formula": "Lfs = 20 log10(4πdf/c)，Prx = EIRP − Lfs + Grx − Lrx − L额外",
+      "boundary": "仅作远场、视距与给定附加损耗预算。实现增益含失配时不得重复扣减。法规限值须按设备、地区和频段另核，模型不能出具合规结论。",
+      "revisit": "固定接收参考面，分别查发射功率、馈线损耗与带壳天线表现。用丢包率和接收灵敏度验证目标覆盖，不用 S11 替代整机 OTA。",
+      "authority": [
+        "https://www.itu.int/dms_pubrec/itu-r/rec/p/R-REC-P.525-5-202411-I%21%21PDF-E.pdf",
+        "https://www.analog.com/en/resources/technical-articles/radio-linkbudget-calculations-for-ismrf-products.html",
+        "https://www.ti.com/lit/an/swra640h/swra640h.pdf"
+      ]
+    }
+  }
+}

@@ -6,12 +6,17 @@ description: >-
 
 # Altium 회로도 검토
 
+针对[行为综合与分件表达](../hardware/references/port-synthesis.md)检查图面每个真实热点、T 接、方向、引脚归属及电源单元。区分物理脚、未用输出与未固定输入。保存态与原生编译各自给证据。
+
+新生成的[独立 AD 项目](../hardware/references/altium-multilayer.md)先核离线网表端点、原理图和 PCB 实例 UID、中文与封装链接。网标可见不证明已经接到真实引脚。旧工程仍按原有只读审查流程。
+
 涉及写入或派生制造工件时，按[保存态回读](../hardware/references/saved-design-readback.md)逐项核对同版真实工程及原生报告，记录回执、写入结果和实际覆盖。
 
 电气判断先按 [工程决策](../hardware/references/design-workflow.md) 展开风险并核本机原文，平台解析交精确位号/脚位/网和覆盖。保持保存态优先。
 
 保存文件优先。经授权连接现场时只取文档身份、对应图纸和所需引脚/网络，核对活动焦点。空结果记证据缺口；写后超时先只读对账。
 
+整工程从 `.PrjPcb` 注册成员起步，排除同目录旧页。碰到同名电源对象与普通网络标签、跨页或交叉节点含义不明确时，离线分析先标候选，复核作用域和组件、引脚、网络的真实对象关系。电气结论按同版编译网表、PCB 焊盘分网、PCB 实际铜连通三层记录。判定存在冲突时交由权威源复核，再决定是否修图。
 ## 本机 Codex 路由：磁盘文件优先
 
 先按用户指定的已保存文件检查。读取整份 `.PrjPcb` 中原理图和 PCB 的保存结构时，调用 [批量读取脚本](scripts/inspect_saved_project.py)。只读单份文档时，可用同级 [component-sourcing](../component-sourcing/SKILL.md) 的 `scripts/inspect_saved.py`。需要封装链接或网络初筛时，再用本技能的 `audit_footprints.py` 和 `net_erc.py`。脚本用装有 `altium-monkey` 的 Python 3.12，可复用本机 `components` 的虚拟环境。AD 已打开时，明确说明只分析了保存文件。

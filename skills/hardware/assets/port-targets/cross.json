@@ -1,0 +1,159 @@
+{
+  "schema": "hardware-target-v1",
+  "id": "CROSS-AXIS",
+  "input_kind": "example",
+  "revision": "R1",
+  "variant": "CAL",
+  "intent": "非对称双输入变换",
+  "ports": {
+    "J1": {
+      "value": "ANALOG",
+      "pins": [
+        "GND",
+        "X",
+        "GND",
+        "Y",
+        "GND"
+      ],
+      "purpose": "实验夹具接口，需核实际线缆方向"
+    },
+    "J2": {
+      "value": "ADC",
+      "pins": [
+        "GND",
+        "P",
+        "GND",
+        "Q",
+        "GND"
+      ],
+      "purpose": "实验夹具接口，需核实际线缆方向"
+    },
+    "J3": {
+      "value": "PWR",
+      "pins": [
+        "GND",
+        "V5",
+        "GND"
+      ],
+      "purpose": "实验夹具接口，需核实际线缆方向",
+      "pin_roles": {
+        "2": "power_out",
+        "3": "power_out"
+      }
+    }
+  },
+  "board": {
+    "layers": 4,
+    "width_mm": 64,
+    "height_mm": 52,
+    "trace_mm": 0.2,
+    "clearance_mm": 0.2,
+    "anchors": {
+      "J1": [
+        16,
+        5
+      ],
+      "J2": [
+        32,
+        47
+      ],
+      "J3": [
+        50,
+        5
+      ]
+    }
+  },
+  "assumptions": [
+    "调理器与基准输出为共地低内阻，外部 5 V 已稳压，实验室 25 °C。",
+    "试验层叠不代表制板确认。输入输出均是低压，保留误接、非常温、外部保护与 ADC 模型待核。"
+  ],
+  "requirements": [
+    "两路独立变换，检查输出、输入范围和标称误差。"
+  ],
+  "behavior": {
+    "inputs": {
+      "X": {
+        "range_v": [
+          0.9,
+          1.8
+        ],
+        "source_ohm": 5,
+        "budget_a": 0.002,
+        "role": "signal"
+      },
+      "Y": {
+        "range_v": [
+          0.9,
+          1.8
+        ],
+        "source_ohm": 5,
+        "budget_a": 0.002,
+        "role": "signal"
+      }
+    },
+    "outputs": [
+      "P",
+      "Q"
+    ],
+    "calibration": [
+      {
+        "X": 1,
+        "Y": 1,
+        "P": 1,
+        "Q": 0.75
+      },
+      {
+        "X": 1.5,
+        "Y": 1,
+        "P": 1.75,
+        "Q": 1
+      },
+      {
+        "X": 1,
+        "Y": 1.5,
+        "P": 0.75,
+        "Q": 0.875
+      }
+    ],
+    "window_v": [
+      0.2,
+      3
+    ],
+    "worst_error_v": 0.09,
+    "loads": [
+      {
+        "ohm": 200000,
+        "f": 5e-11,
+        "error_v": 0.02
+      }
+    ],
+    "resistors_ohm": [
+      22,
+      33,
+      47,
+      1000,
+      2000,
+      2200,
+      3000,
+      3300,
+      4700,
+      6800,
+      10000,
+      12000,
+      18000,
+      47000
+    ],
+    "capacitors_f": [
+      1e-9,
+      2.2e-9
+    ],
+    "r_tol": 0.01,
+    "c_tol": 0.05,
+    "supply": {
+      "net": "V5",
+      "v": 5,
+      "headroom_v": 0.1,
+      "max_drive_a": 0.002
+    }
+  }
+}

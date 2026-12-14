@@ -8,19 +8,41 @@
 
 [工程知识地图](knowledge-map.md) 按任务和硬件原型连接基础理论、设计参考、工程经验及规范。`design_flow.py start` 返回相应专题。要读某一层的原文，可用 `design_flow.py --library 库根 basis --theme filters --role design`，也可加 `--rule` 合并本次证据。持有再分发许可的文档可随完整技能目录存放，使用技能目录作为库根。只有书目或来源定位的项目会报告缺正文，由当前任务补证。
 
-从仓库根目录运行。使用 `--library` 时指定仓库外的本地资料目录。默认的 `find` 从规则附带的书目查找，指定目录后查询该目录的清单。
+从 `hardware` 技能目录运行，或使用脚本绝对路径。`--library` 可指定资料目录。省略时优先读取技能目录内实际存在的资料清单，缺清单时 `status`、`rules` 和 `find` 使用随包规则与书目。正文查询、章节、查页和导图需配置相应资料。
 
 ```powershell
-python -X utf8 skills/hardware/scripts/knowledge.py status
-python -X utf8 skills/hardware/scripts/knowledge.py rules --domain PCB与EMC --summary
-python -X utf8 skills/hardware/scripts/knowledge.py rules --id pcb-return-path
-python -X utf8 skills/hardware/scripts/knowledge.py --library ../my-knowledge status
-python -X utf8 skills/hardware/scripts/knowledge.py --library ../my-knowledge find 厂商 文档编号
-python -X utf8 skills/hardware/scripts/knowledge.py --library ../my-knowledge search --doc SAMPLE "return current"
-python -X utf8 skills/hardware/scripts/knowledge.py --library ../my-knowledge read SAMPLE 16
+python -X utf8 scripts/knowledge.py status
+python -X utf8 scripts/knowledge.py rules --domain PCB与EMC --summary
+python -X utf8 scripts/knowledge.py rules --id pcb-return-path
+python -X utf8 scripts/knowledge.py --library ../my-knowledge find 厂商 文档编号
+python -X utf8 scripts/knowledge.py --library ../my-knowledge search --doc SAMPLE "return current"
+python -X utf8 scripts/knowledge.py --library ../my-knowledge read SAMPLE 16
+python -X utf8 scripts/knowledge.py --library ../my-knowledge chapters SAMPLE
+python -X utf8 scripts/knowledge.py --library ../my-knowledge render-page SAMPLE 16 --output page.png
 ```
 
 `search` 要求关键词出现在同一页或同一段，返回文档编号、定位及摘要。PDF 用物理页或锚点读回，其他工具文档用搜索结果的 `anchor`。存在 `next_offset` 时传给下一次 `read --offset`。原件已附时，`read` 给出本机原件位置供核对。已有 Skill Seekers 索引可直接读取。
+
+章节目录与原件摘要和页数绑定。已有 `chapters.json` 时，`chapters` 返回章节及物理页范围，`search` 和 `read` 返回相应章节。按页导图需 PyMuPDF，核原件 SHA-256 和页数，写入指定的新 PNG。没有 PyMuPDF 时可按返回路径直接打开原件。
+
+安装目录如有 `references/knowledge-map-local.md`，可浏览当前资料库生成的完整书目地图。专业选路及候选主题由共享的 `knowledge-map.json` 生成，按实际资料清单补文档和定位。
+
+## 核心资料和扩展资料分别怎么用
+
+复杂任务从 `python -B -X utf8 scripts/design_flow.py start review --work --compact --intent "任务对象、工况与现象"` 进入。首次核对时看以下几项。
+
+| 字段与入口 | 用途 | 不能据此推出 |
+| --- | --- | --- |
+| `knowledge_screen.task_sources` | 有任务资料表且命中时，优先看工况、原页与核对动作。紧凑模式最多 3 项。 | `page_read` 证明取到对应原件和已绑定位置的正文。不能据此视为验证通过。 |
+| `visual_review_needed`、`method_note` | 前者须看图纸、图表本体，后者是本地方法导读及来源网址。 | 图签索引不能代替尺寸校核，方法导读不能代替官方全文。 |
+| `reading`、`projects` | 主题的理论、设计、经验阅读链与原厂资料。若有关联的 `native_project`，仅在 `members_verified` 时返回已核路径。 | 项目成员摘要一致不能代替图板离线重读、原生编译、ERC、DRC 或实板确认。 |
+| `shelf_results` | 常规工作态按料号或首要专题补查一项。设计取证时 `use.additional_leads` 从至多 5 组提示中各取至多 2 条线索。 | 原书的高相关线索须再查上下文、工况和适用版次。 |
+
+扩展架的默认补查限出版类资料及手册。核心原件已晋级后用 `knowledge.py find/search/read` 定位，也保留扩展架按摘要回读的能力。指定 `--find` 或直接全架检索会扩大范围，如只允许出版资料，勿把旧项目、私有 BOM 或源码作为设计先验。
+
+在技能目录内需要查扩展资料时，先用 `python -B -X utf8 scripts/reference_index.py find --names --verify 资料名` 核实文件身份。去掉 `--names` 查同段出现的关键词。复制命中的完整 `sha256`，再用 `python -B -X utf8 scripts/reference_index.py read 摘要 物理页`。附加 `--render 新文件.png` 可以查看原图。不要把资料标题、网页缩略图或用户文件夹中的同名文件当成引文。
+
+本地安装如有 `references/knowledge-application.md`，按任务查具体页码、图号和反例，原厂工程见同目录 `reference-projects-local.md`。未装独立资料时，这两页和可选映射不参与启动。没有匹配时维持原流程，不自动发起下载。
 
 ## 本机索引格式
 

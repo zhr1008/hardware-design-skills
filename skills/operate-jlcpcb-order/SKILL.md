@@ -76,6 +76,10 @@ site's default large stencil and record size, valid engraving area, price, and
 shipping impact. When JLCPCB assembles every required board, also compare
 omitting the shipped physical stencil; internal PCBA tooling is separate.
 
+## Prepare an order note
+
+用户只要求按样例编下单说明时，保留样例字段、顺序、格式和未指定改动的值。涉及板尺寸、层数、孔槽或装配面时，以当前工件核对对应字段。区分样例默认值与已确认的订单选择，发现不适用的样例值时说明差异。交付本地说明，按独立授权处理现场报价、上传和下单。
+
 ## Match components
 
 Match every line to the exact MPN or an explicitly approved alternate. Verify

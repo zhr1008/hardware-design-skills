@@ -3,6 +3,7 @@
 import argparse
 from collections import Counter
 from contextlib import closing
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -11,10 +12,12 @@ import sqlite3
 from tempfile import NamedTemporaryFile
 import unicodedata
 
+import chapter_catalogue
 from rule_domains import UnknownDomain, resolve_domains
 
 
-RULES = Path(__file__).resolve().parents[1] / "assets" / "review-knowledge" / "rules.json"
+ROOT = Path(__file__).resolve().parents[1]
+RULES = ROOT / "assets" / "review-knowledge" / "rules.json"
 DATA = Path("assets/engineering-library")
 INDEX = Path("scripts/index.db")
 PDF_HEADING = re.compile(r"PDF page ([1-9][0-9]*)")
@@ -80,9 +83,11 @@ def catalogue(root):
 def describe(doc, root=None):
     result = {field: doc[field] for field in SOURCE_FIELDS if field in doc}
     if root is not None:
+        result.update(doc)
         source = library_path(root, doc["source_file"]) if doc.get("source_file") else None
         result["source_attached"] = source is not None and source.is_file()
         result["source_path"] = str(source) if result["source_attached"] else None
+        result["reference_path"] = str(library_path(root, doc["reference_file"]))
     return result
 
 
@@ -145,7 +150,16 @@ def search(root, docs, ids, names, terms, limit):
                         "score": sum(content.count(term) for term in terms),
                     })
     found.sort(key=lambda row: (-row["score"], row["document_id"], row["anchor"]))
-    return {"searched_documents": len(selected), "matched_sections": len(found), "results": found[:limit]}
+    results = found[:limit]
+    for hit in results:
+        doc = docs[hit["document_id"].upper()]
+        info = describe(doc, root)
+        hit.update(publisher=info.get("publisher"), source_path=info["source_path"],
+                   source_attached=info["source_attached"])
+        chapter = chapter_catalogue.locate(root, doc, hit["pdf_page"])
+        if chapter:
+            hit["chapter"] = chapter
+    return {"searched_documents": len(selected), "matched_sections": len(found), "results": results}
 
 
 def read_reference(root, doc, locator, offset, limit):
@@ -176,11 +190,37 @@ def read_reference(root, doc, locator, offset, limit):
                 raise ValueError("印刷页标与正文内页标不一致")
             printed = label if label is not None else printed
     return {"document": describe(doc, root), **fields, "printed_page": printed,
+            "chapter": chapter_catalogue.locate(root, doc, fields["pdf_page"]),
             "text": text[offset:offset + limit], "total_characters": len(text),
             "next_offset": offset + limit if offset + limit < len(text) else None}
 
 
-def review_rules(data, sources, args):
+def render_page(root, doc, page, output, dpi):
+    source = describe(doc, root)["source_path"]
+    if not source or Path(source).suffix.lower() != ".pdf":
+        raise ValueError("该文档没有可访问的 PDF 附件")
+    if not 1 <= page <= (doc.get("pdf_pages") or 0):
+        raise ValueError("PDF 物理页超出范围")
+    if output.suffix.lower() != ".png" or not 72 <= dpi <= 400:
+        raise ValueError("请指定新 PNG 输出及 72–400 DPI")
+    try:
+        import pymupdf
+    except ImportError as error:
+        raise ValueError("按页导图需要安装 PyMuPDF，仍可直接打开 PDF 原件") from error
+    with Path(source).open("rb") as stream:
+        if hashlib.file_digest(stream, "sha256").hexdigest() != doc.get("source_sha256"):
+            raise ValueError("PDF 摘要与入库记录不符")
+    with pymupdf.open(source) as pdf:
+        if len(pdf) != doc["pdf_pages"]:
+            raise ValueError("PDF 页数与入库记录不符")
+        image = pdf[page - 1].get_pixmap(dpi=dpi).tobytes("png")
+    with output.open("xb") as stream:
+        stream.write(image)
+    return {"document_id": doc["id"], "pdf_page": page, "dpi": dpi,
+            "source_path": source, "output": str(output.absolute())}
+
+
+def review_rules(data, sources, args, root=None):
     terms = terms_for(args.terms)
     known_ids = {rule["id"] for rule in data}
     domains = resolve_domains(args.domain, data)
@@ -200,9 +240,19 @@ def review_rules(data, sources, args):
             for item in rule["evidence"]:
                 key = item["document_id"]
                 source = sources[key.upper()]
-                evidence.append({**item, "source": describe(source), "locator": f"PDF page {item['pdf_page']}"})
+                detail = describe(source, root if "reference_file" in source else None)
+                evidence.append({**item, "source": detail, "locator": f"PDF page {item['pdf_page']}"})
             selected.append({**rule, "evidence": evidence})
     return {"count": len(selected), "rules": selected}
+
+
+def rule_summaries(root, ids):
+    """Use the exact CLI selector without a second interpreter or full attachment scan."""
+    root = Path(root).resolve(strict=True) if root else ROOT
+    source = library_path(root, DATA / "review-rules.json")
+    data = json_v1(source if source.is_file() else RULES, "rules", list)["rules"]
+    request = argparse.Namespace(terms=[], id=ids, domain=[], summary=True)
+    return review_rules(data, {}, request, root)["rules"]
 
 
 def sections(markdown):
@@ -266,6 +316,10 @@ def main():
     sources.add_argument("terms", nargs="+")
     sources.add_argument("--limit", type=int, choices=range(1, 101), default=10)
     sub.add_parser("status", help="列出规则数量及索引覆盖")
+    semantic = sub.add_parser("semantic", help="离线语义查原文，不调用 OCR，不替代型号和版本精查")
+    semantic.add_argument("query")
+    semantic.add_argument("--limit", type=int, choices=range(1, 21), default=5)
+    sub.add_parser("semantic-status", help="核对本机模型、书目与两级预计算向量")
     rules = sub.add_parser("rules", help="按领域、编号或关键词检索规则")
     rules.add_argument("terms", nargs="*")
     rules.add_argument("--domain", action="append", default=[], help="按领域或常用别名筛选，可重复")
@@ -284,6 +338,14 @@ def main():
     read.add_argument("locator")
     read.add_argument("--offset", type=int, default=0)
     read.add_argument("--limit", type=int, choices=range(1, 22001), default=6000)
+    contents = sub.add_parser("chapters", help="查随原件版次记录的章节与物理页范围")
+    contents.add_argument("document_id")
+    contents.add_argument("terms", nargs="*")
+    render = sub.add_parser("render-page", help="按 PDF 物理页导出 PNG")
+    render.add_argument("document_id")
+    render.add_argument("pdf_page", type=int)
+    render.add_argument("--output", type=Path, required=True)
+    render.add_argument("--dpi", type=int, default=220)
     build = sub.add_parser("build-index", help="以清单中的 Markdown 建立本机索引")
     build.add_argument("--replace", action="store_true")
     args = parser.parse_args()
@@ -293,8 +355,9 @@ def main():
         print(json.dumps(search_sources(args.terms, args.limit), ensure_ascii=False, indent=2))
         return
     try:
-        root = args.library.resolve(strict=True) if args.library else None
-        if root is None and args.command in {"search", "read", "build-index"}:
+        root = args.library.resolve(strict=True) if args.library else (
+            ROOT if (ROOT / DATA / "manifest.json").is_file() else None)
+        if root is None and args.command in {"search", "read", "chapters", "render-page", "build-index"}:
             raise ValueError("请用 --library 指定本机知识库目录")
         public = json_v1(RULES, "rules", list)
         sources = {key.upper(): {"id": key, **entry} for key, entry in public["sources"].items()}
@@ -311,18 +374,42 @@ def main():
             result = {"review_rules": len(data), "rule_domains": dict(Counter(rule["domain"] for rule in data)),
                       "reference_sources": len(sources), "library_configured": root is not None}
             if root is not None:
-                index_present = library_path(root, INDEX).is_file()
+                index = library_path(root, INDEX)
+                index_present = index.is_file()
                 scanned = Counter()
                 if index_present:
                     with closing(open_index(root)) as db:
                         scanned.update(dict(db.execute(
                             "SELECT sections.file, COUNT(*) FROM sections JOIN section_content "
                             "ON section_content.id = sections.id GROUP BY sections.file")))
+                references = {key: library_path(root, doc["reference_file"]) for key, doc in docs.items()}
+                attachments = {key: library_path(root, doc["source_file"]) for key, doc in docs.items()
+                               if doc.get("source_file")}
+                attached = {key: path for key, path in attachments.items() if path.is_file()}
+                source_bytes = sum(path.stat().st_size for path in attached.values())
                 result.update({"documents": len(docs), "index_present": index_present,
                                "indexed_sections": sum(scanned[doc["reference_file"]] for doc in docs.values()),
-                               "missing_from_index": [key for key, doc in docs.items() if not scanned[doc["reference_file"]]]})
+                                "missing_from_index": [key for key, doc in docs.items() if not scanned[doc["reference_file"]]],
+                                "collections": dict(Counter(doc.get("collection") for doc in docs.values())),
+                                "topics": dict(Counter(doc.get("display_group", "待分类") for doc in docs.values())),
+                                "index_bytes": index.stat().st_size if index_present else 0,
+                                "reference_bytes": sum(path.stat().st_size for path in references.values() if path.is_file()),
+                                "missing_files": [key for key, path in references.items() if not path.is_file()],
+                                "optional_sources_attached": len(attached), "source_bytes": source_bytes,
+                                "source_storage": "bundled" if args.library is None else "configured",
+                                "source_bytes_bundled": source_bytes if args.library is None else 0,
+                                "missing_sources": [key for key in docs if key not in attached]})
+        elif args.command in {"semantic", "semantic-status"}:
+            import semantic_library
+            if not root:
+                result = {"status": "not_installed", "results": []}
+            elif args.command == "semantic-status":
+                result = semantic_library.info(root, verify=True)
+            else:
+                from engineering_work import Library
+                result = semantic_library.search(Library(root), args.query, args.limit)
         elif args.command == "rules":
-            result = review_rules(data, sources, args)
+            result = review_rules(data, sources, args, root)
         elif args.command == "find":
             terms = terms_for(args.terms)
             selected = [describe(doc, root) for doc in (docs if root is not None else sources).values()
@@ -334,6 +421,14 @@ def main():
             if args.offset < 0:
                 raise ValueError("offset 必须大于或等于 0")
             result = read_reference(root, docs[args.document_id.upper()], args.locator, args.offset, args.limit)
+        elif args.command == "chapters":
+            doc = docs[args.document_id.upper()]
+            terms = terms_for(args.terms)
+            matches = [section for section in chapter_catalogue.chapters(root, doc)
+                       if all(term in normalized(section["title"]) for term in terms)]
+            result = {"document": describe(doc, root), "chapters": matches}
+        elif args.command == "render-page":
+            result = render_page(root, docs[args.document_id.upper()], args.pdf_page, args.output, args.dpi)
         else:
             result = build_index(root, docs, args.replace)
         print(json.dumps(result, ensure_ascii=False, indent=2))
@@ -341,7 +436,7 @@ def main():
     except UnknownDomain as error:
         print(json.dumps({"error": str(error), "available_domains": error.available_domains}, ensure_ascii=False))
         return 1
-    except (OSError, KeyError, TypeError, ValueError, sqlite3.Error) as error:
+    except (OSError, KeyError, TypeError, ValueError, sqlite3.Error, ImportError, RuntimeError) as error:
         print(json.dumps({"error": str(error)}, ensure_ascii=False))
         return 1
 

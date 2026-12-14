@@ -1,0 +1,122 @@
+"""功能样图。输入来自已复算的工作单。
+
+Prompt:
+    STUDY_PROMPT
+
+Topology: STUDY_TOPOLOGY
+Assumptions: 只表示逻辑接口、等效元件和抽象缓冲。实际型号与物理引脚需另核。
+"""
+import argparse
+from pathlib import Path
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.font_manager as fm
+import schemdraw
+import schemdraw.elements as elm
+
+schemdraw.use("matplotlib")
+VALUES=STUDY_VALUES
+MODE=STUDY_MODE
+TOPOLOGY=STUDY_TOPOLOGY
+INK="#143552"
+SIGNAL="#007568"
+HINT="#70522b"
+
+
+def build_drawing():
+    fontset={f.name for f in fm.fontManager.ttflist}
+    font=next((name for name in ["Microsoft YaHei","Noto Sans CJK SC","Source Han Sans SC","SimHei",
+                                 "PingFang SC","WenQuanYi Zen Hei"] if name in fontset),None)
+    if not font:
+        raise ValueError("需安装支持中文的字体")
+    chart=schemdraw.Drawing(show=False)
+    chart.config(inches_per_unit=0.57,fontsize=11,unit=2.6,lw=1.8,color=INK,font=font,margin=0.5)
+    def txt(x,y,t,size=11,color=INK,align="center"):
+        chart.add(elm.Label().at((x,y)).label(t,fontsize=size,color=color,halign=align,valign="center"))
+    def wire(*points):
+        for a,b in zip(points,points[1:]):
+            if abs(a[0]-b[0])>1e-7 and abs(a[1]-b[1])>1e-7:
+                raise ValueError("出现斜线，请核端点和器件朝向")
+            chart.add(elm.Line().at(a).to(b).color(SIGNAL))
+    def dot(x,y,open=False):
+        chart.add(elm.Dot(open=open).at((x,y)).color(SIGNAL))
+    def value(ref):
+        text=VALUES[ref].replace(" MAX EQ"," 等效上限")
+        if text.endswith("R"):
+            text=text[:-1]+" Ω"
+        return ref+"  "+text
+    mode="示例工况" if MODE=="example" else "给定工况"
+    if TOPOLOGY in ("pullups","parallel_pullups"):
+        txt(0,7.15,"双线开漏总线    /    上拉与端点",16,INK,"left")
+        txt(15.8,7.15,mode,11,HINT,"right")
+        txt(0.8,5.9,"J1 · 控制端",11)
+        txt(15.1,5.9,"J2 · 目标端",11)
+        for num,(name,y) in enumerate([("VPU",5),("SCL",1.7),("SDA",-0.2),("GND",-2)],1):
+            wire((0.8,y),(15.1,y))
+            for x in [0.8,15.1]:
+                dot(x,y,True)
+                txt(x,y+0.36,f"{num}  {name}",10)
+        for i,x in enumerate([3.2,6.6,9.7,12.6],1):
+            ref="R"+str(i)
+            if ref not in VALUES:
+                continue
+            y=1.7 if i%2 else -0.2
+            wire((x,5),(x,4.65))
+            chart.add(elm.ResistorIEC().at((x,4.65)).to((x,2.1)))
+            wire((x,2.1),(x,y))
+            dot(x,5)
+            dot(x,y)
+            txt(x+0.35,3.65,ref+(" · 已装" if i>2 else ""),10,INK,"left")
+            txt(x+0.35,3.02,VALUES[ref].split("R")[0]+" Ω",10,INK,"left")
+        txt(0,-3.15,"逻辑端口号仅用于本图。交叉无点不连接。两根线的电容与灌电流分别核实。",10,HINT,"left")
+    else:
+        txt(0,4.1,"模拟前端    /    每通道连续调理与 ADC 输入驱动",16,INK,"left")
+        txt(16.2,4.1,mode,11,HINT,"right")
+        y=0.625
+        dot(0,y,True)
+        txt(0,y+0.55,"VIN",11)
+        chart.add(elm.ResistorIEC().at((0,y)).to((3.3,y)).label(value("R1")))
+        if "R2" in VALUES:
+            chart.add(elm.ResistorIEC().at((3.3,y)).to((6.1,y)).label(value("R2")))
+            wire((3.3,y),(3.3,2.7))
+            chart.add(elm.Capacitor().at((3.3,2.7)).to((11.35,2.7)).label(value("C2")))
+            wire((11.35,2.7),(11.35,0))
+            dot(3.3,y)
+        else:
+            wire((3.3,y),(6.1,y))
+        wire((6.1,y),(8,y))
+        chart.add(elm.Capacitor().at((6.1,y)).to((6.1,-2.4)))
+        txt(5.65,-0.95,value("C1"),10,INK,"right")
+        dot(6.1,y)
+        amp=chart.add(elm.Opamp().at((8,0)).right().flip())
+        if (abs(amp.in2.x-8)>1e-7 or abs(amp.in2.y-y)>1e-7 or
+                abs(amp.in1.x-8)>1e-7 or abs(amp.in1.y+y)>1e-7 or
+                amp.out.x<=8 or abs(amp.out.y)>1e-7):
+            raise ValueError("运放符号未对齐网络，禁止保存图纸")
+        wire(amp.out,(11.35,0))
+        dot(11.35,0)
+        wire(amp.in1,(7.45,-0.625),(7.45,-2.35),(11.35,-2.35),(11.35,0))
+        txt(9.1,-1.42,"U1",11)
+        txt(9.1,1.46,"单位增益缓冲",10)
+        chart.add(elm.ResistorIEC().at((11.35,0)).to((14.25,0)).label(value("R3")))
+        dot(14.25,0)
+        wire((14.25,0),(16.2,0))
+        dot(16.2,0,True)
+        txt(16.2,0.56,"ADC_IN",11)
+        chart.add(elm.Capacitor().at((14.25,0)).to((14.25,-2.4)))
+        txt(14.65,-1.28,"C3\n"+VALUES["C3"].split()[0]+"\n等效上限",10,INK,"left")
+        for x in (6.1,14.25):
+            chart.add(elm.Ground().at((x,-2.4)))
+            txt(x,-3.23,"AGND",10)
+        txt(0,-4.15,"功能图省略 U1 供电与旁路。电源、实际封装引脚和采样开关模型须另核。",10,HINT,"left")
+    return chart
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output",type=Path)
+    args=parser.parse_args()
+    if args.output.exists() or args.output.suffix.lower() not in (".svg",".png"):
+        parser.error("请指定新的 SVG 或 PNG 输出")
+    drawing=build_drawing()
+    drawing.save(args.output,transparent=args.output.suffix.lower()==".svg",dpi=160)

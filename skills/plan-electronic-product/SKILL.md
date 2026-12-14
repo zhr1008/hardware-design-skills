@@ -5,6 +5,8 @@ description: Turn an electronic product idea, behavior description, reverse-engi
 
 # Electronic Product Planner
 
+开放任务沿用[工程工作态](../hardware/references/engineering-work.md)的同版输入，已有派发包不重复启动。规划时将主需求拆成限值、故障后果、可调整偏好及来源，输出预算到接口责任人。把供货地区、品牌限制和数量作为选型输入。
+
 直接任务走现有专项。开放式任务沿用工作态台账，正式交接才按[系统契约和一页协议](../hardware/references/system-contract.md)固定共享事实。把台账中的目标、外部约束和验收语义归入需求，保留仍可行的选项及决定性未知。交接前试找不可同时满足的工况；反例回到需求来源，由目标 owner 裁决。
 
 按 [工程决策](../hardware/references/design-workflow.md) 的 `start plan` 展开接口、电源、热、故障状态和验证分配。非关键未知可取有界默认并注明首板关闭方法。对比可取得的器件、调试可达性和代价。

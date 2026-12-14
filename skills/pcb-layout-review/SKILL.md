@@ -5,6 +5,16 @@ description: Audit, finish, or port PCB placement and routing using circuit inte
 
 # PCB Layout Reviewer
 
+参考原厂电源、隔离和高速板时，先查[可复算的布局观察](../hardware/references/knowledge-in-design.md)。按网核直线、圆弧、分支与换层，去耦两臂分别量取。样板中心距和整网铜长均不能直接当作本板限值。
+
+[从连接重建布局约束](../hardware/references/port-synthesis.md)时，识别反馈、汇流节点和去耦臂。按真实铜路、回流开窗、高阻过孔及多接收端验证。数量少、总线短和 DRC 无报告均不能代替这些检查。
+
+需要四层、六层、差分或局部回流约束时，读[试验板布线范围](../hardware/references/altium-multilayer.md)。核实铜层、实际主干、正片开窗、通孔返回与焊盘连接。按项目设间距、长度差及贴近预算。自动连通不等同于 SI、PI、阻抗或生产签核。
+
+[实验板候选](../hardware/references/design-realization.md)按预置固定端口、禁布区与要求贴近的实际引脚先做可行性筛选，再比较线长与过孔。对照网表、同版 PCB、封装库和原生 DRC。局部距离是引脚中心直线距离。回路、平面连续性、电流温升和装配不能以自动走通代替。
+
+开放任务沿用[工程工作态](../hardware/references/engineering-work.md)的同版输入，已有派发包不重复启动。落实叠层、真实回流、热态压降、板壳与装配公差。定位到实际工件，回传测点、基线和受影响变体。
+
 涉及写入或派生制造工件时，按[保存态回读](../hardware/references/saved-design-readback.md)逐项核对同版真实工程及原生报告，记录回执、写入结果和实际覆盖。
 
 工程审查按 [工程决策](../hardware/references/design-workflow.md) 的 `start review` 展开实际回流、工艺下界、热、装配和可测性。回交网/层/位置和报告覆盖。机械或工艺变更通过 `impact` 分配重验。

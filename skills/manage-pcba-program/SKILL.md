@@ -5,6 +5,8 @@ description: Coordinate an evidence-gated electronic product and PCBA workflow f
 
 # PCBA Program Manager
 
+开放任务沿用[工程工作态](../hardware/references/engineering-work.md)的同版输入，已有派发包不重复启动。仅登记同版工件和审批。示例、单点复核、工作台导出及候选物料均不能直接改变阶段状态。
+
 直接任务走现有专项。开放式任务沿用工作态台账，正式交接才按[系统契约和一页协议](../hardware/references/system-contract.md)固定共享事实。正式阶段消费已验收的 case、快照和 impact。关项前核身份、变体、证据与批准；发现反例只失效相关阶段，退回负责的工程决定。
 
 工程决定由 [硬件工程流程](../hardware/references/design-workflow.md) 形成。新正式项目可用 `program_state.py init --formal-engineering`；工程阶段通过需 `set-stage --engineering-case` 重新核验。制造阶段再绑定当前 manifest 和 CPL。授权时用 `invalidate-impact --case … --change-file … --reason …` 消费当前版、当前变体的影响结果。旧项目状态仍可读并沿用原合同。状态记录与真实项目签核、现场/采购授权分别管理。

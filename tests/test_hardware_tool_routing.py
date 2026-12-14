@@ -13,6 +13,24 @@ ROUTER = Path(__file__).resolve().parents[1] / "skills" / "hardware" / "scripts"
 
 
 class HardwareToolRouting(unittest.TestCase):
+    def test_wiring_readers_are_separate_l0_inputs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            before, diagram, labels, expected = (root / x for x in ("old.WirDoc", "new.WirDoc", "labels.json", "expected.json"))
+            for path in (before, diagram, labels, expected):
+                path.touch()
+            native = self.plan("ad-saved", diagram, "--baseline", before, "--expected-wires", expected, "--summary")
+            self.assertEqual(native.returncode, 0, native.stderr)
+            plan = json.loads(native.stdout)
+            self.assertEqual(Path(plan["script"]).name, "inspect_saved_wiring.py")
+            self.assertEqual(plan["inputs"], list(map(str, (diagram, before, expected))))
+            self.assertEqual((plan["level"], plan["outputs"]), ("L0", []))
+            visual = self.plan("wiring-label-check", labels, "--expected-wires", expected, "--project-follow-style")
+            self.assertEqual(visual.returncode, 0, visual.stderr)
+            self.assertEqual(Path(json.loads(visual.stdout)["script"]).name, "check_wiring_labels.py")
+            invalid = self.plan("ad-saved", diagram, "--placement")
+            self.assertEqual(invalid.returncode, 2)
+
     def test_formal_evidence_flag_reaches_only_the_three_matching_checkers(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "input.json"
@@ -107,6 +125,39 @@ class HardwareToolRouting(unittest.TestCase):
                     self.assertFalse(output.exists())
                     output.mkdir()
                     self.assertEqual(self.plan(command, source, "--output-dir", output).returncode, 2)
+
+    def test_archive_boundaries_and_link_only_outputs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            source = root / "source.csv"
+            source.write_text("制造商型号,类别\nEXAMPLE,标准紧固件\n", encoding="utf-8")
+            categories = root / "categories.json"
+            categories.write_text("{}", encoding="utf-8")
+            output = root / "archive_含PCB.csv"
+            plan = self.plan("bom-archive", source, "--output", output,
+                             "--profile", "bom-import", "--category-evidence", categories)
+            self.assertEqual(plan.returncode, 0, plan.stderr)
+            archive = json.loads(plan.stdout)
+            self.assertIn("--profile=bom-import", archive["parameters"])
+            self.assertIn(str(categories), archive["inputs"])
+            self.assertEqual(archive["outputs"], [str(output)])
+
+            data = root / "link.json"
+            url = "https://item.szlcsc.com/123456.html"
+            data.write_text(json.dumps({"product_url": url}), encoding="utf-8")
+            stem = root / "link"
+            plan = self.plan("selection-export", data, "--link-only", "--output", stem)
+            self.assertEqual(plan.returncode, 0, plan.stderr)
+            self.assertEqual(json.loads(plan.stdout)["outputs"], [str(stem.with_suffix(".txt"))])
+            result = subprocess.run(
+                [sys.executable, "-X", "utf8", str(ROUTER), "selection-export",
+                 str(data), "--link-only", "--output", str(stem)],
+                capture_output=True, text=True, encoding="utf-8", check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(stem.with_suffix(".txt").read_text(encoding="utf-8"), url + "\n")
+            self.assertFalse(stem.with_suffix(".html").exists())
+            self.assertFalse(stem.with_suffix(".xlsx").exists())
 
 
 if __name__ == "__main__":

@@ -3,12 +3,14 @@
   "modes": {
     "plan": [
       "requirements",
+      "topology-options",
       "power-states",
       "pre-mortem",
       "practical-design"
     ],
     "design": [
       "requirements",
+      "topology-options",
       "rating-limits",
       "power-states",
       "fault-propagation",
@@ -97,6 +99,13 @@
         "ADC",
         "SAR",
         "精密采样",
+        "电压采样",
+        "电流采样",
+        "采样电路",
+        "采集电压",
+        "采集电流",
+        "电压采集",
+        "电流采集",
         "模拟前端",
         "采样链",
         "传感采集"
@@ -377,7 +386,10 @@
       "trigger": {
         "unknown_requires_trigger": true,
         "keywords": ["功率开关级","高 dV/dt","高dv/dt","高能量感性","大能量感性","大能量容性","高能量容性","高能换流","大能量切换","大能量热插拔","半桥换流","硬开关半桥","功率半桥","打嗝保护","打嗝重试","拐点重试保护"],
-        "all_of": [[["打嗝","重试","hiccup"],["过流","限流","保护","功率级"]]]
+        "all_of": [
+          [["打嗝","重试","hiccup"],["过流","限流","保护","功率级"]],
+          [["Buck","Boost","DCDC","DC/DC","开关电源","同步降压","逆变桥","功率桥"],["炸管","爆管","桥臂直通","寄生开通","误导通","开关管击穿","功率管击穿","栅极振荡","Vgs 过冲"]]
+        ]
       },
       "rules": ["gate-drive-return","switch-diode-blocking"],
       "sources": [
@@ -391,7 +403,7 @@
         "review": "核实板公共寄生与探测参考",
         "eco": "改器件、驱动、回流、死区重验",
         "verify": "同步波形及开关能量、受控 A/B",
-        "bringup": "从低储能单脉冲递进",
+        "bringup": "先按相对照本地偏置、实际管脚 VGS、VDS 和电流时序，排除探头共模与时差；缺波形保留竞争假设",
         "release": "核冻结配置的应力、热和死区证据"
       },
       "closure": "功率估算带实际平台和驱动阻抗。闭合实物证据需同步器件端 VGS（或 VGE）、换流电压与电流，按对齐波形核开关能量，并区分反向恢复和真误导通。",
@@ -499,7 +511,10 @@
       "trigger": {
         "unknown_requires_trigger": true,
         "keywords": ["功率开关级","高 dV/dt","高dv/dt","高能量感性","大能量感性","大能量容性","高能量容性","高能换流","大能量切换","大能量热插拔","半桥换流","硬开关半桥","功率半桥","打嗝保护","打嗝重试","拐点重试保护"],
-        "all_of": [[["打嗝","重试","hiccup"],["过流","限流","保护","功率级"]]]
+        "all_of": [
+          [["打嗝","重试","hiccup"],["过流","限流","保护","功率级"]],
+          [["Buck","Boost","DCDC","DC/DC","开关电源","同步降压","逆变桥","功率桥"],["炸管","爆管","桥臂直通","寄生开通","误导通","开关管击穿","功率管击穿","栅极振荡","Vgs 过冲"]]
+        ]
       },
       "rules": ["transistor-soa"],
       "sources": [
@@ -716,6 +731,14 @@
       ],
       "affects": []
     },
+    "topology-options": {
+      "severity": "engineering",
+      "reason": "以功能和端口检索可行实现，按允许来源回读比较依据。先写每个候选成立与失效的工况、区分它们的参数或观测，再据约束选拓扑和器件。若接口或用户已经锁定方案，说明限制并核其适用性。",
+      "rules": [],
+      "references": ["references/design-workflow.md"],
+      "stages": ["saved_artifact"],
+      "affects": ["practical-design"]
+    },
     "pre-mortem": {
       "severity": "engineering",
       "reason": "明确最可能或最严重失效、触发条件、被推翻的假设、反证和失败后的下一动作。比较可靠性、性能裕量、DFM/DFT、成本、供货和复杂度。",
@@ -853,7 +876,7 @@
     },
     "adc-timing": {
       "severity": "engineering",
-      "reason": "核实际采集窗、通道切换与串扰、回冲、基准瞬态和抗混叠分配。",
+      "reason": "逐路列出外部端口、参考回路、保护与量程变换、滤波或驱动、ADC 引脚及其采样负载。核各节点电平与掉电注入、实际采集窗、通道切换、回冲、基准和抗混叠。用源阻抗与建立预算判断是否需要缓冲。",
       "rules": [
         "adc-acquisition-settling",
         "adc-kickback-filter",
@@ -1128,10 +1151,12 @@
     },
     "component-qualification": {
       "severity": "engineering",
-      "reason": "逐位号绑定原厂完整 MPN、制造配置、必需脚位和 Pad、工况、寿命及资格实际覆盖。",
+      "reason": "逐位号绑定完整 MPN、制造配置、脚位和 Pad、工况、寿命及资格。定位件核成品孔、台阶、安装高度及具体 SKU，单圆孔间隙用 mount-fit。",
+      "intent_keywords": ["焊接螺母", "定位台阶", "定位柱替换", "成品安装孔", "螺柱替换"],
       "rules": [],
       "references": [
-        "references/component-qualification.md"
+        "references/component-qualification.md",
+        "references/model-checks.md"
       ],
       "stages": [
         "saved_artifact"

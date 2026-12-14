@@ -5,6 +5,8 @@ description: Verify a PCBA BOM and proposed components before circuit or placeme
 
 # PCBA Sourcing Qualifier
 
+开放任务沿用[工程工作态](../hardware/references/engineering-work.md)的同版输入，已有派发包不重复启动。采购预筛先核[品牌与渠道](../component-sourcing/references/domestic-alternatives.md)。国产有合格备选时优先。候选状态不能替代正式同版物料锁与资格核验。
+
 Use the current `components` tool catalog; the legacy service name `szlcsc` is
 not a required connection. Resolve exact supplier identity separately from CAD
 identity and verify the downloaded symbol/footprint against the manufacturer.

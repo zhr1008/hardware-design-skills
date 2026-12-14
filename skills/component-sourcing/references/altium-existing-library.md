@@ -163,7 +163,7 @@ szlcsc_ad_library_property_apply(
 )
 ```
 
-真实 apply 前必须先看 plan/dry-run。
+真实 apply 前先看 plan/dry-run。共享库的目录扫描可以覆盖原库，写入所用 catalog 必须指向授权副本。apply 保存会重新加载候选、核符号清单与拟写参数，并核原文件摘要再替换所指文件。共享库放行还须从候选核旧流保留、中文和符号封装关联，按已安装 `altium-library` 的共享库流程取得写权限。
 
 允许补充：
 

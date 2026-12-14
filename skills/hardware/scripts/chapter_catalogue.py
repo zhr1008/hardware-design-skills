@@ -10,7 +10,9 @@ CATALOGUE = Path("assets/engineering-library/chapters.json")
 
 @lru_cache(maxsize=4)
 def load(root):
-    path = root / CATALOGUE
+    path = (root / CATALOGUE).resolve()
+    if not path.is_relative_to(root):
+        raise ValueError("章节索引超出指定知识库目录")
     if not path.is_file():
         return {}
     result = json.loads(path.read_text(encoding="utf-8"))

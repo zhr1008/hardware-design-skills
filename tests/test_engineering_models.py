@@ -42,6 +42,16 @@ class EngineeringModelTests(unittest.TestCase):
             )
         return process.returncode, json.loads(process.stdout or process.stderr)
 
+    def test_round_mount_uses_finished_hole_and_boss_limits(self):
+        case = {"check": "mount-fit", "context": {"model": "single_round_clearance_fit", "inputs_bounded": True},
+                "inputs": {"hole_min_mm": 3.55, "hole_max_mm": 3.65, "boss_min_mm": 3.35,
+                           "boss_max_mm": 3.45, "min_gap_mm": 0.1}}
+        code, result = self.evaluate(case)
+        self.assertEqual((code, result["result"]["worst_margin_mm"]), (0, 0))
+        self.assertEqual(self.evaluate(case, {"boss_min_mm": 4, "boss_max_mm": 4})[0], 1)
+        self.assertEqual(self.evaluate(case, {"boss_max_mm": 3.6})[0], 2)
+        self.assertEqual(self.evaluate(case, context={"model": "single_round_clearance_fit"})[0], 2)
+
     def test_model_cases_and_missing_context(self):
         for case in CASES:
             for override, context, expected in (

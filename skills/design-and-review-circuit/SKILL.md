@@ -5,6 +5,20 @@ description: Design, audit, or correct an electronic circuit from a product brie
 
 # Circuit Design Reviewer
 
+多路信号共享源或参考、接收端各有独立负载与带宽时，先按[多端口联合综合](../hardware/references/coupled-design.md)核线性条件并调用 `design_flow.py compose`。从数值目标生成候选，再用实脚方程和原厂模型独立核对。接收阻容变化要重验其他通道，反馈补偿不能掩盖开路越窗。
+
+光电流跨阻、反相比较器双门限、单位增益二阶低通先按[原厂方法及实际接线](../hardware/references/knowledge-in-design.md)核拓扑、容差与翻转前状态。先定模型边界，再用 `design_flow.py experiment` 从工作单独立生成 ngspice 实验。计算和仿真一致仍需检查候选本身是否越界。
+
+给定输入输出标定点、真值表或组合功能时，先按[端口综合](../hardware/references/port-synthesis.md)推导函数和物理接法。先验证独立性、反例、驱动与余单元，再复算实际连接。技术库只定义器件，严禁在题面伪装已知内电路。
+
+需要多级滤波、多个独立通道或混合信号时，按[有源链与反例回溯](../hardware/references/altium-multilayer.md)从工作包组装。核接收端、实际负载、器件模型与完整引脚，先试低成本基线。以失败测点确定改动对象并重跑整链，模型分歧不得压成硬件失效。
+
+开放电路从[工作态引脚图](../hardware/references/design-realization.md)进入。能以目标综合的功能块由脚本探索，未内建拓扑由工程判断提出可区分接法，用真实位号、物理脚号及独立负载表达。记录对照、角点、失败、模型边界和改动代价。给定拓扑的局部任务仍按需选最短工具。
+
+开放任务沿用[工程工作态](../hardware/references/engineering-work.md)的同版输入，已有派发包不重复启动。把拓扑、接收端负载和失效态绑定到同一工况，定量比较后用实际电路或独立方法反证。滤波可用 `filter_experiment.py` 复算理想模型。
+
+对已核输入的多路 SAR 或开漏总线，可从[同一份计算工作单](../hardware/references/working-design-loop.md)生成 KiCad 功能图、连接清单和网表。用独立导出核引脚网络，以 ngspice 反证最坏角点。先检查是否有真实料号、供电、封装和切换模型，禁止把功能端口当成物理脚位。
+
 涉及写入或派生制造工件时，按[保存态回读](../hardware/references/saved-design-readback.md)逐项核对同版真实工程及原生报告，记录回执、写入结果和实际覆盖。
 
 按 [工程决策](../hardware/references/design-workflow.md) 的原型风险，主动对照 WCCA、非理想动态与故障状态。方案反证后保留实用可测点和隔离/吸收预留。仿真交工况、步长、所测目标和模型未覆盖范围。

@@ -1,0 +1,86 @@
+{
+  "schema": "hardware-brief-v1",
+  "id": "PAIRED-LINK",
+  "revision": "T1",
+  "variant": "HEADER",
+  "input_kind": "example",
+  "intent": "低压差分通道连接转接板，两个等距直插排针，核差分对的完整地参考、并行长度和换序风险。",
+  "ports": {
+    "J1": {
+      "pins": [
+        "GND",
+        "DIFFP",
+        "DIFFN",
+        "GND",
+        "V5"
+      ],
+      "value": "SENDER"
+    },
+    "J2": {
+      "pins": [
+        "GND",
+        "DIFFP",
+        "DIFFN",
+        "GND",
+        "V5"
+      ],
+      "value": "SINK"
+    }
+  },
+  "parts": {
+    "C1": {
+      "kind": "C",
+      "pins": [
+        "V5",
+        "GND"
+      ],
+      "value": 1e-7,
+      "package": "C0603",
+      "tolerance": 0.1,
+      "purpose": "试验接口去耦"
+    }
+  },
+  "board": {
+    "layers": 4,
+    "width_mm": 32,
+    "height_mm": 54,
+    "trace_mm": 0.18,
+    "clearance_mm": 0.2,
+    "anchors": {
+      "J1": [
+        16,
+        5
+      ],
+      "J2": [
+        16,
+        49
+      ]
+    },
+    "near": [
+      {
+        "pins": [
+          "J1.5",
+          "C1.1"
+        ],
+        "max_mm": 6
+      }
+    ],
+    "routing": {
+      "pairs": [
+        {
+          "nets": [
+            "DIFFP",
+            "DIFFN"
+          ],
+          "layer": "F.Cu",
+          "gap_mm": 0.28,
+          "skew_mm": 0.15,
+          "parallel_min_mm": 32
+        }
+      ]
+    }
+  },
+  "assumptions": [
+    "公开结构示例。器件、库存、制造与实测按项目补证。"
+  ]
+}

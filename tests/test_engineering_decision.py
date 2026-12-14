@@ -75,6 +75,21 @@ class EngineeringDecisionTests(unittest.TestCase):
                 if "运放" in intent:
                     self.assertNotIn("P1", selected)
 
+    def test_failure_language_selects_commutation_for_power_stage_only(self):
+        for intent in ("六相 Buck 炸管故障", "多相同步降压桥臂直通", "逆变桥寄生开通"):
+            checks = self.branches("bringup", intent)
+            self.assertEqual((checks["P2"], checks["T3"]), ("power-path", "thermal"))
+        for intent in ("普通 LED GPIO 改限流，怀疑小信号管击穿", "Buck 环路补偿", "信号线串扰"):
+            self.assertTrue({"P2", "T3"}.isdisjoint(self.branches("bringup", intent)))
+
+    def test_mechanical_selection_surfaces_fit_without_smt_release(self):
+        result = self.run_json(FLOW, "start", "review", "--compact", "--intent", "看 M3 焊接螺母能不能替换")
+        checks = result["required_checks"]
+        actual = [row for row in checks if row["id"] == "component-qualification"]
+        self.assertEqual(len(actual), 1)
+        self.assertIn("mount-fit", actual[0]["reason"])
+        self.assertNotIn("B3", [b["id"] for row in checks for b in row.get("branches", [])])
+
     def test_smt_branch_distinguishes_process_eco_first_article_and_bare_pcb(self):
         for mode, intent, target in (
             ("release", "", "smt_release"), ("release", "", "first_article"),

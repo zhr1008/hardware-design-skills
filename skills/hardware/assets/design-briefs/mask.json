@@ -1,0 +1,64 @@
+{
+  "schema": "hardware-brief-v1",
+  "revision": "P1",
+  "variant": "TEACHING",
+  "input_kind": "example",
+  "stock": {
+    "boards": 1
+  },
+  "board": {
+    "width_mm": 32,
+    "height_mm": 24
+  },
+  "ports": {
+    "J1": {
+      "pins": [
+        "GND",
+        "INPUT",
+        "OUTPUT"
+      ],
+      "value": "SIGNAL"
+    }
+  },
+  "id": "FREQ-EXAMPLE",
+  "intent": "仪表带内两千赫兹交流信号调理。抑制低频漂移和高频杂波，由通阻带要求综合未指定连接的低成本网络。",
+  "assumptions": [
+    "输入 50 Ω 源，负载 100 kΩ。等效容值 ±15% 待按具体工作点验证。",
+    "教学参数，未接具体工厂、板卡和实测记录。"
+  ],
+  "blocks": [
+    {
+      "id": "band",
+      "function": "response_mask",
+      "input": "INPUT",
+      "output": "OUTPUT",
+      "source_ohm": 50,
+      "load_ohm": 100000,
+      "max_parts": 3,
+      "r_tol": 0.02,
+      "c_tol": 0.15,
+      "resistors": [
+        3300,
+        15000
+      ],
+      "capacitors": [
+        1e-8,
+        2.2e-9
+      ],
+      "mask": [
+        {
+          "hz": 100,
+          "max_db": -12
+        },
+        {
+          "hz": 2000,
+          "min_db": -3
+        },
+        {
+          "hz": 50000,
+          "max_db": -12
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 """Prepare a hardware engineering workflow and read its local rule evidence."""
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -75,7 +76,11 @@ def start(library, mode, topics, additional_rules, prototype_names=(), intent=""
     rule_ids = [rule for rules in mapped.values() for rule in rules] + additional_rules
     expanded = data is not None or bool(prototype_names or intent or model_limits or target) or mode not in ("plan", "design", "review")
     all_ids = [*rule_ids, *decision["required_rules"]]
-    available = query(library, "rules", "--summary", *rule_arguments(all_ids))["rules"] if all_ids else []
+    if all_ids:
+        from knowledge import rule_summaries
+        available = rule_summaries(library, all_ids)
+    else:
+        available = []
     candidates = available if expanded else [row for row in available if row["id"] in rule_ids]
     return {
         "schema": "hardware-design-flow-v2" if expanded else "hardware-design-flow-v1",
@@ -228,6 +233,85 @@ def main():
     initial.add_argument("--prototype", action="append", default=[], help="重复指定电路或系统原型")
     initial.add_argument("--intent", default="", help="简短目标描述，匹配明确的原型别名")
     initial.add_argument("--compact", action="store_true", help="工作态精简视图，保留检查、分支、规则摘要和参考路径")
+    initial.add_argument("--work", action="store_true", help="启动工程工作态，同次取原文、比方案、给专项交接")
+    initial.add_argument("--focus", help="指定本次优先取证的工程专题")
+    initial.add_argument("--study", help="指定有量纲的定量验算，如 i2c、filter、acquire")
+    initial.add_argument("--value", action="append", default=[], help="实参名=数值，单位见 studies")
+    initial.add_argument("--example", action="store_true", help="明确启用教学示例参数，不代表项目数据")
+    initial.add_argument("--probe",type=Path,help="单变量数值反证表。只比较机理，不代替工况实测回执")
+    initial.add_argument("--observed", type=Path, help="绑定工况和真实工件的独立回读")
+    initial.add_argument("--supply", type=Path, help="同一功能位的候选身份、资格与库存证据")
+    initial.add_argument("--previous-work", type=Path, help="读回本次基线的完整工作单，仅重填改动参数")
+    initial.add_argument("--save-work", type=Path, help="仅 --work。写入新的 UTF-8 JSON 工作单，终端只回显决定和复核入口")
+    initial.add_argument("--find", action="append", default=[], help="按关键词查本机资料架，可重复取交集")
+    coverage=sub.add_parser("knowledge-audit",help="只读核对工程规则、专题、来源和可用范围")
+    coverage.add_argument("--full",action="store_true",help="逐件核对独立原件和资料架摘要，日常查询不运行")
+    sub.add_parser("studies", help="列出工程专题、计算字段和单位")
+    derive=sub.add_parser("derive",help="按实物引脚候选传播标度、比值和联合误差",allow_abbrev=False)
+    derive.add_argument("previous",type=Path)
+    derive.add_argument("spec",type=Path)
+    derive.add_argument("--expect",required=True)
+    derive.add_argument("--samples",type=Path,help="按针脚设计清单校验同批读数。不同步或越界行不输出值")
+    joint=sub.add_parser("compose",help="从系统级数值目标综合多源和异负载，回放变更并生成可回读的候选",allow_abbrev=False)
+    joint.add_argument("target",type=Path)
+    joint.add_argument("--output-dir",type=Path,required=True)
+    joint.add_argument("--previous",type=Path,help="前一版完整的设计文件夹")
+    joint.add_argument("--expect",help="前一版清单的外置 SHA-256")
+    joint.add_argument("--ngspice-cli",type=Path)
+    joint.add_argument("--kicad-cli",type=Path)
+    joint.add_argument("--models",type=Path)
+    joint.add_argument("--catalog",type=Path,help="已留存的选型与库存快照，仅预筛，不替代实际料号再分析")
+    joint.add_argument("--max-trials",type=int,default=2)
+    probe=sub.add_parser("probe-law",help="用独立工况否证响应规律，不能替代实测或判定根因",allow_abbrev=False)
+    probe.add_argument("observations",type=Path)
+    infer=sub.add_parser("infer",help="从端口行为推导方案与实脚。只选原语，不调用仿真或生成工程",allow_abbrev=False)
+    infer.add_argument("target",type=Path)
+    infer.add_argument("--save-brief",type=Path,help="仅写新的完整输入，交给 realize")
+    p=sub.add_parser("realize",help="按目标或连接综合设计、筛件、建项目库、成图、验算与回读",allow_abbrev=False)
+    p.add_argument("brief",type=Path)
+    p.add_argument("--output-dir",required=True,type=Path,help="仅新建独立工作目录")
+    p.add_argument("--catalog",type=Path,help="商品与库存快照数组，不联网")
+    p.add_argument("--assets",type=Path,help="准确物料编号分目录的本机供应封装快照")
+    p.add_argument("--models",type=Path,help="已审核的本机 SPICE 文件目录")
+    p.add_argument("--ngspice-cli",type=Path)
+    p.add_argument("--kicad-cli",type=Path)
+    p.add_argument("--board",action="store_true",help="试验板 2/4/6 层布局与布线")
+    p.add_argument("--altium",action="store_true",help="同步生成独立 AD 原生格式项目及保存态核验，无现场动作")
+    p.add_argument("--view",action="store_true",help="在工程包内生成本地交互审阅页，不打开前台")
+    p.add_argument("--max-trials",type=int,default=4)
+    p.add_argument("--previous",type=Path,help="前版实验目录，搭配 --observations 与 --expect")
+    p.add_argument("--observations",type=Path,help="含仪器或仿真来源的反例和负载观测")
+    p.add_argument("--expect",help="从独立留存记录取得的 manifest.json SHA-256")
+    p.add_argument("--recheck",type=Path,help="按原需求重建预期，另起目录复验冻结的设计和仿真")
+    p.add_argument("--knowledge",type=Path,help="同一意图下由 start --work --save-work 取得的依据")
+    ad=sub.add_parser("project-library",help="从冻结物料与供应 STEP 另建 AD 候选库，独立读回，不合库")
+    ad.add_argument("packet",type=Path)
+    ad.add_argument("--expect",required=True)
+    ad.add_argument("--assets",required=True,type=Path)
+    ad.add_argument("--output-dir",required=True,type=Path)
+    native=sub.add_parser("project-ad",help="从冻结引脚图和布线生成或回读独立 Altium 项目",allow_abbrev=False)
+    native.add_argument("packet",type=Path)
+    native.add_argument("--expect",required=True)
+    entry=native.add_mutually_exclusive_group(required=True)
+    entry.add_argument("--assets",type=Path,help="建新项目所需的立创封装和 STEP 根")
+    entry.add_argument("--readback",type=Path,help="读回新项目副本，核同版源工程和保存态")
+    native.add_argument("--output-dir",required=True,type=Path)
+    trial=sub.add_parser("experiment",help="对跨阻、迟滞或二阶低通工作单重算并用 ngspice 复验")
+    trial.add_argument("workfile",type=Path)
+    trial.add_argument("--candidate",type=int,default=1,help="工作单候选序号，起始为 1")
+    trial.add_argument("--output-dir",type=Path,required=True)
+    trial.add_argument("--ngspice-cli",type=Path,required=True)
+    lessons=sub.add_parser("lesson-candidate",help="按前后工作单与实验原件生成脱敏经验候选，只输出到终端")
+    for flag in ("before","after","before-run","after-run"):
+        lessons.add_argument("--"+flag,type=Path,required=True)
+    prototype=sub.add_parser("prototype", help="在新目录生成工作态功能样图、计算和网表，显式指定后端才验算")
+    prototype.add_argument("workfile",type=Path)
+    prototype.add_argument("--choice")
+    prototype.add_argument("--output-dir",type=Path,required=True)
+    prototype.add_argument("--kicad-cli",type=Path)
+    prototype.add_argument("--ngspice-cli",type=Path)
+    prototype.add_argument("--draw",action="store_true")
+    prototype.add_argument("--recheck",type=Path,help="另取保存文件与原工作单独立比较")
     initial.add_argument("--case", type=Path, help="正式或已记录的工程对象，可选")
     initial.add_argument("--target", choices=engineering.TARGET_MODES)
     initial.add_argument("--module-query", help="选定功能块时检索获准复用的模块")
@@ -265,7 +349,58 @@ def main():
     args = parser.parse_args()
     code = 0
     try:
-        if args.command == "basis":
+        if args.command == "project-ad":
+            import design_realization
+            result,code=design_realization.ad_project(args)
+        elif args.command == "project-library":
+            import design_realization
+            result,code=design_realization.ad_export(args)
+        elif args.command == "derive":
+            import design_realization
+            import derived_output
+            result,code=derived_output.dispatch(args,design_realization)
+        elif args.command == "compose":
+            import coupled_work
+            result,code=coupled_work.dispatch(args)
+        elif args.command == "probe-law":
+            import mechanism_reasoning
+            result=mechanism_reasoning.probe(engineering.read_json(args.observations))
+            code=0 if result["status"]=="compatible_only" else 2
+        elif args.command == "infer":
+            import design_realization
+            from design_target import infer
+            result,code=infer(args,design_realization)
+        elif args.command == "realize":
+            import design_realization
+            result,code=design_realization.dispatch(args)
+        elif args.command == "lesson-candidate":
+            import engineering_experience
+            result=engineering_experience.propose(engineering.read_json(args.before),
+                                                 engineering.read_json(args.after),
+                                                 args.before_run,args.after_run,args.library)
+        elif args.command == "experiment":
+            import circuit_study
+            result,code=circuit_study.experiment(engineering.read_json(args.workfile), args.output_dir,
+                                                args.ngspice_cli, args.candidate, args.library)
+        elif args.command == "prototype":
+            import circuit_study
+            if args.recheck:
+                if not args.kicad_cli or args.ngspice_cli or args.draw:
+                    raise ValueError("回读须指定 --kicad-cli，不执行包内程序或历史网表")
+                result=circuit_study.replay(args.workfile,args.recheck,args.kicad_cli,args.output_dir,choice=args.choice)
+                code={"pass":0,"fail":1}.get(result["status"],2)
+            else:
+                result=circuit_study.generate(engineering.read_json(args.workfile),args.output_dir,
+                    choice=args.choice,kicad_cli=args.kicad_cli,ngspice_cli=args.ngspice_cli,drawing=args.draw)
+                code={"model_and_graph_checked":0,"fail":1}.get(result["verification"],2)
+        elif args.command == "knowledge-audit":
+            import knowledge_use
+            result=knowledge_use.audit(args.library,full=args.full)
+            code={"conflict":1,"partial":2}.get(result["status"],0)
+        elif args.command == "studies":
+            import engineering_work as work
+            result = {"topics":list(work.playbook()["topics"]), "studies":work.design_studies.STUDIES}
+        elif args.command == "basis":
             if not (args.rule or args.theme or args.branch) or (args.role and not args.theme):
                 evidence.error("指定 --rule、--branch 或 --theme（--role 筛选主题内的阅读角色）")
             result = basis(args.library, args.rule, args.theme, args.role, args.branch)
@@ -282,11 +417,48 @@ def main():
                     raise ValueError("模块目录或请求需与 --module-query 同用")
                 if data is not None and data["mode"] != args.mode:
                     raise ValueError("工程记录的 mode 与启动 mode 不同")
+                previous = None
+                baseline = engineering.inspect_baseline(data["baseline"]) if data else None
+                if args.work:
+                    if args.previous_work:
+                        import engineering_iteration as iteration
+                        previous=iteration.previous(args.previous_work,args.study,args.value,args.example,baseline)
+                        args.study=previous["model"]
+                    selector = {"i2c":"open-drain-bus","acquire":"adc-front-end",
+                                "stub":"high-speed","copper":"high-current",
+                                "adc-chain":"adc-front-end","bus-corners":"open-drain-bus",
+                                "spi-link":"high-speed","rail-thermal":"ldo","buck-stage":"switching-power"}.get(args.study)
+                    if selector and selector not in args.prototype:
+                        args.prototype.append(selector)
+                    seed = {"acquire":"sampling","filter":"filtering","thermal":"thermal",
+                            "stub":"interfaces","rail":"power","timing":"interfaces","spi-link":"interfaces",
+                            "rail-thermal":"thermal","buck-stage":"power","pad-stack":"thermal",
+                            "harness":"thermal","rf-link":"layout","adc-chain":"filtering"}.get(args.study)
+                    if seed and seed not in args.topic:
+                        args.topic.append(seed)
                 result = start(args.library, args.mode, args.topic, args.rule, args.prototype, args.intent,
                                data, args.model_limit, args.target, compact=args.compact)
                 if args.module_query is not None:
                     result["module_catalogues"] = module_candidates(
                         args.mode, args.module_query, args.module_root, args.module_conditions)
+                if args.work:
+                    import engineering_work as work
+                    result = work.evaluate(result, " ".join(filter(None, ((data or {}).get("intent"),args.intent))),
+                                           args.library,args.focus,args.study,args.value,args.example,args.observed,
+                                           detail=not args.compact,extra_query=args.find,supply=args.supply,
+                                           previous=previous,baseline=baseline)
+                    if args.probe:
+                        import mechanism_reasoning
+                        proof=mechanism_reasoning.probe(engineering.read_json(args.probe))
+                        result["knowledge_screen"]["transfer_evidence"]=proof
+                        result["loop"]["falsification"]={
+                            "state":proof["status"],"surviving":proof["compatible"],
+                            "next":"使用另一物理量作独立扰动，不将拟合当成根因或操作授权。" if proof["compatible"]
+                            else "检查测量伪影和共同输入，再换机理。不按首个假设继续调参。"}
+                    if args.save_work:
+                        result=work.save_work(result,args.save_work)
+                elif args.focus or args.study or args.value or args.example or args.observed or args.find or args.supply or args.previous_work or args.save_work or args.probe:
+                    raise ValueError("专题、计算、原文和独立回读参数须搭配 --work")
             elif args.command == "assess":
                 result = engineering.assess(data, rules, args.target, root,
                                             require_system_contract=args.require_system_contract)
@@ -318,12 +490,27 @@ def main():
                     rules["checks"][args.check]["stages"], args.branch, contract_sha256=digest)
     except engineering.system_contract.ContractConflict as exc:
         parser.exit(1, f"{exc}\n")
-    except (ValueError, TypeError, KeyError, OSError, subprocess.TimeoutExpired) as exc:
+    except (ValueError, TypeError, KeyError, OSError, ArithmeticError, subprocess.TimeoutExpired) as exc:
         parser.exit(2, f"{exc}\n")
-    if args.command == "start" and args.compact:
+    if args.command == "start" and args.work and args.compact:
+        print(json.dumps(result, ensure_ascii=False, separators=(",", ":"), allow_nan=False))
+    elif args.command == "start" and args.compact:
         print(compact_json(compact_start(result)))
     else:
-        print(json.dumps(result, ensure_ascii=False, indent=2))
+        payload = json.dumps(result, ensure_ascii=False, indent=2)
+        print(payload)
+        if args.command == "assess" and code:
+            outstanding = [row for row in result["results"] if row["status"] in ("open", "fail")]
+            issues = result.get("system_contract", {}).get("issues", {}) or result["artifact_issues"]
+            if issues:
+                key, detail = next(iter(issues.items()))
+                reason = f"{key}: {detail}"
+            else:
+                row = next((row for row in outstanding if row["status"] == "fail"), outstanding[0])
+                reason = f"{row['id']}: {row['reason']}"
+            digest = hashlib.sha256(payload.encode("utf-8")).hexdigest()[:12]
+            print(f"assess {result['engineering_evidence']} (exit {code}, report {digest}): "
+                  f"{reason}", file=sys.stderr)
     return code
 
 

@@ -8,6 +8,15 @@ import sys
 from tempfile import TemporaryDirectory
 
 
+def saved_unicode(record, key, fallback):
+    """Prefer the field's original UTF-8 representation over a legacy display value."""
+    raw = getattr(record, "_raw_record", None) or {}
+    for name, value in raw.items():
+        if name.upper() == "%UTF8%" + key:
+            return value
+    return fallback
+
+
 def inspect_intlib(path: Path, *, component: str | None, limit: int) -> dict:
     from altium_monkey import AltiumIntLib, AltiumSchLib
 
@@ -33,14 +42,56 @@ def inspect_intlib(path: Path, *, component: str | None, limit: int) -> dict:
             if symbol is None:
                 row["warning"] = "已列入交叉引用，内嵌 SchLib 中未解析到同名符号"
             else:
-                row["parameters"] = [{"name": param.name, "value": param.text} for param in symbol.parameters]
+                # The IntLib catalogue may expose code-page bytes as Latin-1 even when
+                # the corresponding SchLib has the original Unicode description.
+                if description := getattr(symbol, "description", ""):
+                    row["description"] = description
+                    row["description_source"] = "embedded_schlib"
+                    if item.description and item.description != description:
+                        row["catalogue_review"] = "目录和符号读值有异，发布前核原始编码及双份字段"
+                row["parameters"] = [
+                    {"name": saved_unicode(param, "NAME", param.name),
+                     "value": saved_unicode(param, "TEXT", param.text)} for param in symbol.parameters
+                ]
                 row["pin_count"] = len(symbol.pins)
             rows.append(row)
         return {"source": "saved_file", "file": path.name, "component_count": len(members),
                 "matched_count": len(selected), "components": rows, "truncated": len(selected) > limit}
 
 
-def inspect(path: Path, *, designator: str | None, limit: int, component: str | None = None) -> dict:
+def placement_fields(comp) -> dict:
+    """Read saved symbol identity and every footprint choice, including inactive alternatives."""
+    from altium_monkey.altium_record_sch__implementation import AltiumSchImplementationList
+
+    needs_encoding = []
+
+    def label(record, key, legacy):
+        # Some file readers expose CP936 bytes as Latin-1. Prefer the saved Unicode twin.
+        wide = saved_unicode(record, key, None)
+        if wide is not None:
+            return wide
+        if legacy and not legacy.isascii():
+            needs_encoding.append(key)
+            return None
+        return legacy if legacy and legacy != "*" else None
+
+    models = []
+    for group in comp.record.children:
+        if isinstance(group, AltiumSchImplementationList):
+            for model in group.children:
+                if getattr(model, "model_type", "").upper() == "PCBLIB":
+                    models.append({
+                        "name": label(model, "MODELNAME", model.model_name),
+                        "current": model.is_current,
+                        "datafile_entity0": label(model, "MODELDATAFILEENTITY0", model.datafile_entity),
+                    })
+    return {"uid": comp.unique_id, "library_reference": label(comp.record, "LIBREFERENCE", comp.library_ref),
+            "source_library": label(comp.record, "SOURCELIBRARYNAME", comp.record.source_library_name),
+            "footprint_choices": models, "legacy_text_needs_verification": sorted(set(needs_encoding))}
+
+
+def inspect(path: Path, *, designator: str | None, limit: int, component: str | None = None,
+            placement: bool = False) -> dict:
     result = {"source": "saved_file", "file": path.name}
     kind = path.suffix.lower()
     if kind == ".intlib":
@@ -74,6 +125,8 @@ def inspect(path: Path, *, designator: str | None, limit: int, component: str | 
         row = {"designator": comp.designator, "footprint": comp.footprint}
         if kind == ".schdoc":
             row.update(comment=comp.comment, pin_count=len(comp.pins))
+            if placement:
+                row["placement"] = placement_fields(comp)
         else:
             row.update(layer=comp.layer, x=comp.x, y=comp.y, rotation=comp.rotation)
         rows.append(row)
@@ -86,6 +139,7 @@ def main() -> int:
     parser.add_argument("file", type=Path)
     parser.add_argument("--designator", help="Exact component designator in a SchDoc or PcbDoc")
     parser.add_argument("--component", help="IntLib 中的准确库件名，忽略大小写")
+    parser.add_argument("--placement", action="store_true", help="从 SchDoc 读放置实例来源及全部封装选项")
     parser.add_argument("--limit", type=int, default=30)
     args = parser.parse_args()
     kind = args.file.suffix.lower()
@@ -93,13 +147,16 @@ def main() -> int:
         parser.error("需要指定一个已保存的 .PrjPcb、.SchDoc、.PcbDoc 或 .IntLib 文件")
     if args.limit < 1:
         parser.error("--limit 必须大于 0")
+    if args.placement and kind != ".schdoc":
+        parser.error("--placement 需要已保存的 .SchDoc")
     if args.component is not None and kind != ".intlib":
         parser.error("--component 用于指定 .IntLib 的库件名")
     if args.designator is not None and kind not in {".schdoc", ".pcbdoc"}:
         parser.error("按位号检查时请指定具体的 .SchDoc 或 .PcbDoc")
     try:
         with redirect_stdout(sys.stderr):
-            result = inspect(args.file, designator=args.designator, limit=args.limit, component=args.component)
+            result = inspect(args.file, designator=args.designator, limit=args.limit, component=args.component,
+                             placement=args.placement)
     except ImportError as exc:
         print(f"解析依赖不可用。请用装有 altium-monkey 的 Python 3.12 环境运行。{exc}", file=sys.stderr)
         return 2

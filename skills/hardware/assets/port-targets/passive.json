@@ -1,0 +1,128 @@
+{
+  "schema": "hardware-target-v1",
+  "id": "WEIGHT",
+  "input_kind": "example",
+  "revision": "R1",
+  "variant": "CAL",
+  "intent": "高阻加权监测",
+  "ports": {
+    "J1": {
+      "value": "IN",
+      "pins": [
+        "GND",
+        "X",
+        "Y"
+      ],
+      "purpose": "实验夹具接口，需核实际线缆方向"
+    },
+    "J2": {
+      "value": "OUT",
+      "pins": [
+        "GND",
+        "Q",
+        "GND"
+      ],
+      "purpose": "实验夹具接口，需核实际线缆方向"
+    }
+  },
+  "board": {
+    "width_mm": 42,
+    "height_mm": 32,
+    "layers": 4,
+    "anchors": {
+      "J1": [
+        12,
+        5
+      ],
+      "J2": [
+        30,
+        27
+      ]
+    },
+    "trace_mm": 0.2,
+    "clearance_mm": 0.2
+  },
+  "assumptions": [
+    "输入已缓冲。仅试算无源网络，不含供电、输入保护和实测。"
+  ],
+  "requirements": [
+    "台架高阻采集，检查负载条件和端点误差"
+  ],
+  "behavior": {
+    "inputs": {
+      "X": {
+        "range_v": [
+          0.9,
+          1.8
+        ],
+        "source_ohm": 5,
+        "budget_a": 0.002,
+        "role": "signal"
+      },
+      "Y": {
+        "range_v": [
+          0.9,
+          1.8
+        ],
+        "source_ohm": 5,
+        "budget_a": 0.002,
+        "role": "signal"
+      }
+    },
+    "outputs": [
+      "Q"
+    ],
+    "calibration": [
+      {
+        "X": 1,
+        "Y": 1,
+        "Q": 0.75
+      },
+      {
+        "X": 1.5,
+        "Y": 1,
+        "Q": 1
+      },
+      {
+        "X": 1,
+        "Y": 1.5,
+        "Q": 0.875
+      }
+    ],
+    "window_v": [
+      0.2,
+      3
+    ],
+    "worst_error_v": 0.09,
+    "loads": [
+      {"ohm":null,"f":0,"error_v":0.02},
+      {
+        "ohm": 10000000,
+        "f": 1e-11,
+        "error_v": 0.02
+      }
+    ],
+    "resistors_ohm": [
+      22,
+      33,
+      47,
+      1000,
+      2000,
+      2200,
+      3000,
+      3300,
+      4700,
+      6800,
+      10000,
+      12000,
+      18000,
+      47000
+    ],
+    "capacitors_f": [
+      1e-9,
+      2.2e-9
+    ],
+    "r_tol": 0.01,
+    "c_tol": 0.05
+  }
+}

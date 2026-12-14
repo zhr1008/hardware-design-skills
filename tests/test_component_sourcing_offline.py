@@ -43,6 +43,21 @@ class PassiveIndexTest(unittest.TestCase):
         self.assertEqual(conflict["matched_count"], 0)
         self.assertEqual(conflict["pending"][0]["unknown_conditions"], ["lcsc_id 与 code 冲突"])
 
+    def test_cross_row_identity_conflict_is_not_hidden_by_filter(self):
+        standard = {"code": "C123", "mpn": "A", "brand": "X", "package": "0603", "symbol": "A_C123"}
+        rows = [{**standard, "parameters": {"阻值": value}} for value in ("10mΩ", "10MΩ")]
+        self.assertEqual(self.query(rows, "--param", "阻值=10mΩ")["matched_count"], 0)
+        self.assertEqual(self.query([{**standard, "symbol": "A_C124"}], "--code", "C123")["pending_count"], 1)
+        self.assertEqual(self.query([standard, {**standard, "symbol": "A_C124"}], "--code", "C123")["matched_count"], 0)
+        duplicates = [{**standard, "parameters": {"功率": p}} for p in ("50mW", "2W")]
+        self.assertEqual(self.query(duplicates, "--param", "功率>=2W")["matched_count"], 0)
+        rows = [{"code": "C123", "mpn": "A", "brand": "X", "package": "0603"},
+                {"lcsc_id": "c123", "mpn": "B", "brand": "X", "package": "0402"}]
+        result = self.query(rows, "--mpn", "A")
+        self.assertEqual((result["matched_count"], result["pending_count"]), (0, 1))
+        self.assertEqual(self.query(rows[:1], "--code", "C123")["matched_count"], 1)
+        self.assertEqual(self.query([{"code": "C123"}], "--code", "C123")["matched_count"], 0)
+
     def test_units_hard_conditions_and_pending_evidence(self):
         sample = {"group": "贴片电容_0603", "package": "0603", "brand": "示例品牌"}
         records = [

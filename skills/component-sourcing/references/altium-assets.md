@@ -43,11 +43,25 @@ python -X utf8 scripts/inspect_saved.py path/to/Standard.IntLib --component LIBR
 
 ## EasyEDA / 新器件 Altium 生成
 
+### 机械件的安装配合
+
+采购规格按图纸含义拆成列比较。螺纹、公称外径、本体高度、定位台阶直径和长度、成品安装孔及安装侧空间分开记录。商品页有多个尺寸时，保留实际 SKU 和所选尺寸行。用户要求另建一条物料时只建立该档案；替换旧 BOM 须重新证明匹配。不能用同螺纹、同品牌或泛称代替尺寸匹配。
+
+对于单个圆形定位台阶的间隙配合，直径间隙范围为 `[孔下限−台阶上限, 孔上限−台阶下限]`，单位 mm。若只有标称值，报告名义差值和待补公差。配套 `hardware` 的 `engineering_checks.py evaluate --check mount-fit` 可复算。过盈、压铆、孔位组合、板厚与高度限制另查图纸和工艺。明确冲突时回查受影响的料号、型号、品牌、链接与使用位置，连同配套档案及选型表逐项核对。
+
+### 复用本地库、实际放置与白模回流
+
+用户要求放置器件时，按准确 C 号、完整 MPN 及封装先查获准的本地库。保留库内全部封装选项及当前选择；同名但料号冲突时先消歧。未命中才用同 C 号商城资产生成独立候选。已安装的 AD 面板可作为放置入口，按实际生效的版本和现场授权使用。普通查料直接交所问字段。
+
+放置后从保存的 `.SchDoc` 运行 `scripts/inspect_saved.py Sheet.SchDoc --placement --designator U1`。按实例 UID 核来源库、符号名、全部封装选项、当前选项及目标封装引用。取消放置时核实例数与 UID 集合。中文来源优先读实际保存的 Unicode 字段；仅有未确定编码的兼容表示时报告具体字段，回原库核验。封装尺寸仍待核时列实值、原厂推荐焊盘页和差异。原厂仅给本体尺寸则保留缺项，修订候选读回实际改动和保持项后再交建库专项。
+
+白模投诉携带查看入口、位号或库件、版本和准确 C 号。网页缩略图、下载 STEP、内嵌 STEP、板上实例与整板导出件分别留证。原件有分色时先保留原件；需转换时核样式能沿引用到达几何，并查 AD 覆盖色。在配套 `altium-library` 的 `check_pin_pad_links.py` 中按已知源件和要求设置 `--min-step-colors N`。目标为整板时须对账受影响位号与导出版次，再回相应视口或查看器复验。
+
 ### 明确要求时一键生成并核对 AD 库
 
 只有用户明确说「一键生成／转换并核对 AD 库」或「下载封装」才走本节。只写 C 号、查询型号或做普通选型时使用查询工具。只要原始 EasyEDA 资产时调用 `szlcsc_eda_assets`。
 
-1. 按准确的立创 C 号调用 `szlcsc_altium_build`，指定可写的新输出目录。使用 `完整订购型号_C号` 命名目录、SchLib、PcbLib 和 STEP。产物中应有嵌入的 STEP，且改名后的 PcbLib 引用须从保存的 SchLib 中读回。缺少 STEP 或转换失败时报告具体问题。
+1. 按准确的立创 C 号调用 `szlcsc_altium_build`，指定可写的新输出目录。使用 `完整订购型号_C号` 命名目录、SchLib、PcbLib 和 STEP。产物中应有嵌入的 STEP，且改名后的 PcbLib 引用须从保存的 SchLib 中读回。需用 3D 但已有转换结果未取得 STEP 时，走下节的定向原始下载，再判断是否需要自建。
 2. 用户给出目标工程时，先用 `inspect_saved.py` 从已保存的 `.PrjPcb` 确认对应板文件，再将其 `.PcbDoc` 路径传给 `target_board`。多板工程按用户指定的板核对。产物与目标板分开保存。
 3. 实际阅读原厂 Datasheet，确认覆盖完全一致的订购型号和封装。对照 `report_path` 中的 `observations`，把独立取得的期望值用 `szlcsc_altium_verify_bundle` 的 `expected` 提交。每项填 `group`、`field`、`value`、`source`、`reference`，Datasheet 必填实际页码 `page`。数值按报告单位和原点对齐，容差来自引用的资料。先完成有证据的字段，缺项保留待核实。
 4. 核对引脚编号与定义、焊盘编号和几何、孔径、阻焊／锡膏模式及机械层用途。符号电气类型（例如默认 Passive）仅作提示。同一板的实际开窗按适用规则确定。只有看过实际 STEP 几何并与原厂图对照 Pin 1、贴板方向后才填写 `orientation`。转换器的 placement 告警也需保留。提供了目标板时，按板厂或工程规范对照已保存的物理层叠和规则。
@@ -56,6 +70,17 @@ python -X utf8 scripts/inspect_saved.py path/to/Standard.IntLib --component LIBR
 `v0.8.0-rc.7` 支持 `szlcsc_altium_verify_bundle(bundle_dir=…, expected=[…], orientation=…, retain_existing=true)`。补充证据时，同一 `group` 和 `field` 的新证据覆盖旧证据。省略 `orientation` 会沿用已保存的 Pin 1 方向证据。默认 `retain_existing=false`，按本次提交的整组证据重新核验。产物或目标板的哈希已变化时，服务返回 `BUNDLE_CHANGED`。
 
 ### 单独下载、转换或诊断
+
+#### 独立取得立创 STEP
+
+```text
+szlcsc_eda_assets(identifier="Cxxxxxx", output_root="staging/eda",
+                  include_svgs=false, include_obj=false, include_step=true)
+```
+
+核 manifest 中精确 C 号、实际下载文件、STEP 内容与来源。缺转换产物、服务请求失败和源条目无 STEP 分别记录。不能以符号、封装转换结果或模型 UUID 代替文件成功。保存原文件，核制造商、MPN、Pin 1/脚位、机械定位、PCB 顶面、单位和空间包络。模型虽有来源但几何不同则按同型号原厂 STEP 或承认图修正；确无适用模型才按图自建并标近似。提取嵌件核采用的文件与放置。
+
+下载并保留原始 STEP，交接时记录 C 号、模型标识、文件指纹和外壳、端子等表面的实际着色。网页预览和下载件分开记录。预览有色、脚本报零色或重导出后颜色减少时，先用能读逐面样式的 CAD 重开同一文件。若 STEP 确实无分色，可补取同型号有色模型或 OBJ/材质作分色依据，先核几何和方向。原始件与派生件分开留存，禁止用预览图证明 STEP 有色或因一次计数失败直接重画。建库专项再从保存库、板上实例和适用的整板导出逐级验收。
 
 需要 EasyEDA 资产：
 
@@ -85,6 +110,6 @@ szlcsc_altium_review(...)
 - `ready=true` 且 `status="ready"` 才算转换环境就绪。
 - Windows 默认安装器创建 `%LOCALAPPDATA%\szlcsc-mcp\altium-cruncher` 独立环境；失效的 uv launcher 可用 `scripts/install-altium-cruncher.ps1` 修复。
 - 新转换结果必须检查 `quality.symbol_footprint_links.ok` 和保存后重读证据；smoke 包含真实 Footprint implementation 检查。
-- 3D 要检查实际 OBJ/STEP 下载和 placement，不能只看 manifest。
+- 3D 要检查实际 STEP 文件、嵌件及 placement。OBJ 仅在需要网格证据时额外下载。
 - 自动生成 PASS 不代替 Altium Designer 人工核对。
 - 必查 Symbol pins、Pin 1、pad number/size/pitch、推荐 land pattern、3D 原点/Z/旋转。

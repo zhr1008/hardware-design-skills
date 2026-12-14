@@ -12,6 +12,7 @@ python -X utf8 scripts/hardware_tool.py kicad-native-check board.kicad_pcb --out
 python -X utf8 scripts/hardware_tool.py spice-run experiment.json --output-dir out/spice-run
 python -X utf8 scripts/hardware_tool.py bom-archive BOM.csv
 python -X utf8 scripts/hardware_tool.py bom-archive BOM.xlsx --sheet BOM --evidence reviewed-parts.json --output out/archive.csv
+python -X utf8 scripts/hardware_tool.py bom-archive BOM.csv --profile bom-import --category-evidence categories.json
 python -X utf8 scripts/hardware_tool.py selection-export selection.json --output out/ad
 python -X utf8 scripts/hardware_tool.py selection-export selection.json --output out/ad --xlsx-only
 python -X utf8 scripts/hardware_tool.py sourcing-lock-check sourcing-lock.csv
@@ -21,6 +22,26 @@ python -X utf8 scripts/hardware_tool.py bench-check validation/limits.json --mea
 ```
 
 ## 固定命令契约
+
+以下命令从已给工件进入专项。按目标使用一条或一组，日常单件查询无需运行批次核验。
+
+```text
+python scripts/hardware_tool.py bom-archive source.csv --profile archive-pair --output assembly_含PCB.csv
+python scripts/hardware_tool.py bom-batch-check required.json --root delivery
+python scripts/hardware_tool.py library-link-check parts.SchLib --pcblib parts.PcbLib --symbol CONTACT --pin-map pin-map.json
+python scripts/hardware_tool.py board-step-check board.PcbDoc --inventory --all-placed --summary
+python scripts/hardware_tool.py board-step-check board.PcbDoc --inventory --target J1=2 --source-step connector.step
+python scripts/hardware_tool.py board-step-check board.PcbDoc --inventory --target J1=2 --target U1=1
+python scripts/hardware_tool.py board-step-check board.PcbDoc --receipt receipt.json --step board.step --target J1=2 --target U1=1
+python scripts/hardware_tool.py ad-saved drawing.WirDoc --expected-wires wire-plan.json --require-open-end-plan --summary
+python scripts/hardware_tool.py wiring-label-check labels.json --drawing drawing.WirDoc --expected-wires labels-plan.json
+```
+
+成对输出默认派生同目录的 `_不含PCB.csv`，也可用 `--output-without-pcb` 指定。保存态整批对照[预定清单](../../bom-material-archive/references/bom-archive-tool.md)。对板上每个目标按原件及验收要求选颜色下限。先看[实际位号和嵌件](../../altium-library/references/board-step-release-record.md)，再核视口与导出件。导线的两项严格选项用于裁线或同版图面验收。
+
+用 `ad-saved assembly.WirDoc --baseline before.WirDoc --expected-wires wires.json --summary` 从磁盘核验导线端点、分支及已声明的属性改动。移除 `--summary` 可展开逐线明细。纸面遮挡另用原生字体外框导出核对。
+
+工位图批填后，将原生导出的逐线快照交给 `wiring-label-check after.json --baseline before.json --expected-wires expected.json`。项目采用沿线排版时再加 `--project-follow-style`。输入及验收范围见[接线图与线束](wiring-diagrams.md)。原理图放置后可用 `ad-saved Sheet.SchDoc --placement --designator U1` 读实例 UID、来源库、全部封装选项和当前选择，对照原库及指定位号。
 
 | 子命令 | 执行与停点 |
 | --- | --- |
@@ -37,8 +58,19 @@ python -X utf8 scripts/hardware_tool.py bench-check validation/limits.json --mea
 
 脚本只向选中的本机专项传递固定参数，保留下游退出码和报告。对于字面输入、重名文件、缺项或权限错误，依返回的具体原因决定后续动作。一次任务只读取匹配项的帮助或引用即可。
 
+### 如何少查一次又不漏项
+
+- 单目标先查位号。整板或未知覆盖范围直接用 `--all-placed --summary`，由保存 PCB 确定对象集合。按载荷和覆盖状态分组后，选对应位号与来源比对。整板交付仍需独立验收单。
+- [库链接检查](../../altium-library/references/series-and-mating.md#显式引脚与焊盘映射)复用同一专项脚本。没有显式映射时省略 `--pin-map`。按需传 `--min-step-colors 2`。本命令返回专项文本和退出码，0 只表示指定范围的离线核对通过。
+- 只读历史导出可以单跑图面检查。交付时传 `--drawing` 读实际 UID、线规、折点及标注锚点。旧字段按有依据的编码传 `--legacy-encoding`。缺同版来源指纹时禁止补签。
+- [整批物料档案](../../bom-material-archive/references/bom-archive-tool.md#整批与成对核对)可按原数组预检，自定义双表名用显式 pairs。交接有冻结版本时提供摘要。普通单项查料不启动批次检查。
+
 ## 复用已有入口
 
-- 固件的 Keil、CMake 和 PlatformIO 流水线用 [workflow runner](../../workflow/scripts/workflow_runner.py)。`--dry-run` 输出步骤预览。执行时复核项目、目标、探针、端口和实编译产物，设备写入按 L3。
+- 固件根据工程文件进入匹配的构建专项。已启用 `workflow` 时先核脚本帮助和范围，公开包中的 `workflow_runner.py` 只提供流程预览。实际动作分别核项目、目标、探针、端口和本次生成的固件，设备写入按 L3。
 - SPICE 批量扫参与输出量测用当前暴露的 `ltspice-mcp` 的 `run_experiments`，将案例、参数变化和量测一次提交。检查输入网表和导入项，按实际仿真和窗口副作用核对权限。
-- 有用户提供的标准阻容索引时，先做 [按料号或规格的查询](../../component-sourcing/references/sourcing-queries.md#标准库优先与外部检索)。需要实时库存、价格或缺失字段时，用对应渠道的聚焦只读工具。下载、导出和现场工作按用户实际要求触发。
+- 有已配置的标准阻容索引时，先做 [按料号或规格的查询](../../component-sourcing/references/sourcing-queries.md#标准库优先与外部检索)。需要实时库存、价格或缺失字段时，用对应渠道的聚焦只读工具。下载、导出和现场工作按用户实际要求触发。
+- `selection-export INPUT --mating-parameters 配套.json` 从已核对的选型 JSON 输出独立 AD 配套字段，可与 `--output` 一起用。
+- `selection-export INPUT --link-only --output out/part-link` 只写商品链接 TXT。普通查料在正文直出。
+- `bom-archive` 默认单份档案，双表显式加 `--profile archive-pair`，分层导入用 `--profile bom-import`。整批验收使用独立清单，不能由已生成文件反推清单。
+- ADC 建立误差和 PDN 目标阻抗用 [工程预算](engineering-budgets.md) 的离线计算。

@@ -202,6 +202,26 @@ def zero_failure(values, context):
         }
 
 
+def mount_fit(values, context):
+    """One round locating boss in a finished through-hole. All bounds are diametral, in mm."""
+    hole_min, hole_max, boss_min, boss_max, required_gap = required(
+        values, "hole_min_mm", "hole_max_mm", "boss_min_mm", "boss_max_mm", "min_gap_mm"
+    )
+    ordered(hole_min, hole_max)
+    ordered(boss_min, boss_max)
+    if min(hole_min, boss_min) <= 0 or required_gap < 0:
+        raise ValueError("positive diameters and nonnegative diametral clearance required")
+    low, high = hole_min - boss_max, hole_max - boss_min
+    if low >= required_gap:
+        status = "pass"
+    elif high < required_gap or context.get("corners_reachable") is True:
+        status = "fail"
+    else:
+        status = "indeterminate"
+    return status, {"diametral_gap_mm": [low, high], "minimum_required_mm": required_gap,
+                    "worst_margin_mm": low - required_gap}
+
+
 def tolerance_stack(values, context):
     nominal, lo, hi = required(
         values, "nominal", "minimum", "maximum", other=("unit", "signed_contributions")
@@ -280,6 +300,7 @@ MODELS = {
     "stencil-ratio": ("rectangular_straight_wall_aperture", stencil),
     "zero-failure": ("iid_same_mission_zero_failures", zero_failure),
     "tolerance-stack": ("linear_signed_interval_stack", tolerance_stack),
+    "mount-fit": ("single_round_clearance_fit", mount_fit),
     "s-passivity": ("normalized_power_waves_equal_real_z0", passivity),
 }
 

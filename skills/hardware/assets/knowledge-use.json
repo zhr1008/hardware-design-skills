@@ -1,0 +1,161 @@
+{
+  "schema": "hardware-knowledge-use-v1",
+  "groups": [
+    {"id":"amplifier","topic":"analog","step":"model","facts":["gain","active_chain","pwm_voltage","inference_active"],"terms":["运放","运算放大器","放大级","op amp","opamp"],"rules":["analog-capacitive-load","signal-chain-noise","opamp-linear-output","opamp-common-mode","opamp-slew-rate","opamp-small-signal-bandwidth","opamp-output-drive","opamp-feedback-impedance","opamp-bias-error","opamp-offset-error","opamp-cmrr-frequency"]},
+    {"id":"clock","topic":"si","step":"layout","facts":["logic_driver","logic_nand"],"terms":["真值表","布尔逻辑","高速","时钟","串联匹配","SPI","DDR","CLK","走线延迟","反射"],"rules":["si-source-termination","pcb-edge-rate"]},
+    {"id":"shield","topic":"emc","step":"review","facts":[],"terms":["屏蔽","机壳地","屏蔽层","地环路","泄放","ESD"],"rules":["emc-shield-current-path"]},
+    {"id":"board","topic":"layout","step":"layout","facts":["board"],"terms":["PCB","层叠","布线","叠层","Layout","布板"],"rules":["pcb-return-path","ipc-conductor-spacing","drc-rule-coverage","pcb-functional-partition","pcb-layer-coupling"]},
+    {"id":"bus","topic":"si","step":"interface","facts":[],"terms":["485","半双工"],"rules":["rs485-termination","rs485-stub-rise-time","rs485-failsafe-bias","rs485-node-capacitance","rs485-ground-isolation"]},
+    {"id":"xtal","topic":"mcu","step":"interface","facts":[],"terms":["晶振","晶体","HSE","LSE","起振"],"rules":["crystal-load-capacitance","crystal-startup"]},
+    {"id":"processor","topic":"mcu","step":"layout","facts":[],"terms":["STM32"],"rules":["stm32-power-decoupling"]},
+    {"id":"sampling","topic":"conversion","step":"interface","facts":["active_chain"],"terms":["采样","ADC","抗混叠","混合信号","模数转换"],"rules":["mixed-signal-grounding","adc-acquisition-settling","adc-kickback-filter","adc-antialias-budget"]},
+    {"id":"dc_dc","topic":"power","step":"model","facts":[],"terms":["降压","升压","DCDC","DC/DC","Buck","Boost","功率级","开关电源"],"rules":["switching-rms-stress","switch-node-area","power-feedback-isolation","inductor-sensitive-routing","power-ground-topology","inductor-peak-saturation","inductor-copper-loss","inductor-core-loss","output-capacitor-ripple","input-capacitor-duty-range","switch-diode-blocking"]},
+    {"id":"pdn","topic":"pdn","step":"layout","facts":["board_ic"],"terms":["供电网络","PDN","电源完整性","去耦","旁路电容"],"rules":["pcb-pdn-impedance","decoupling-via-pair"]},
+    {"id":"exposed","topic":"manufacturing","step":"assembly","facts":[],"terms":["裸露焊盘","暴露焊盘","散热焊盘","QFN","PowerPAD","DFN"],"rules":["pcb-exposed-pad","pcb-pad-solder-coverage"]},
+    {"id":"buck","topic":"power","step":"layout","facts":[],"terms":["Buck","降压","降压型"],"rules":["buck-hot-loop"]},
+    {"id":"boost","topic":"power","step":"model","facts":[],"terms":["Boost","升压"],"rules":["boost-hot-loop","boost-rhp-zero"]},
+    {"id":"power_copper","topic":"power-path","step":"layout","facts":["current_voltage"],"terms":["大电流","母排","载流","铜厚","过流"],"rules":["power-high-current-connections"]},
+    {"id":"thermal","topic":"thermal","step":"review","facts":[],"terms":["散热","热阻","温升","结温","降额","热态"],"rules":["power-placement-airflow","thermal-junction-budget","thermal-board-conditions"]},
+    {"id":"kelvin","topic":"analog","step":"layout","facts":["current_voltage"],"terms":["分流","开尔文","Kelvin","电流检测"],"rules":["current-sense-kelvin"]},
+    {"id":"switch","topic":"power-path","step":"model","facts":["power_transistor"],"terms":["功率管","MOSFET","炸管","栅极","IGBT","桥臂"],"rules":["gate-drive-return","transistor-soa"]},
+    {"id":"pair","topic":"si","step":"layout","facts":[],"terms":["差分对","差分走线","USB","LVDS","Ethernet","高速差分","阻抗对"],"rules":["differential-skew","differential-spacing","differential-symmetry"]},
+    {"id":"level_shift","topic":"analog","step":"model","facts":[],"terms":["偏置平移","电平平移","偏移基准"],"rules":["level-shift-reference-drive"]},
+    {"id":"cfa","topic":"analog","step":"model","facts":[],"terms":["电流反馈","CFA"],"rules":["cfa-feedback-resistance"]},
+    {"id":"bjt","topic":"analog","step":"model","facts":["bjt"],"terms":["三极管","BJT","双极晶体管"],"rules":["bjt-bias-variation"]},
+    {"id":"ac_coupled","topic":"analog","step":"model","facts":[],"terms":["交流耦合","隔直","AC coupled"],"rules":["ac-coupled-bias-path"]},
+    {"id":"parallel_bjt","topic":"power-path","step":"review","facts":[],"terms":["三极管并联","BJT 并联","并联三极管"],"rules":["parallel-bjt-sharing"]},
+    {"id":"fda","topic":"conversion","step":"interface","facts":[],"terms":["差分驱动放大","全差分","差分 ADC","差分ADC","FDA"],"rules":["adc-driver-output-common-mode","fda-input-common-mode","fda-feedback-matching"]},
+    {"id":"filter","topic":"filters","step":"model","facts":["active_chain","response_mask","lowpass","pwm_voltage","inference_band"],"terms":["滤波","低通","抗混叠","频响","带通","陷波","Sallen","MFB"],"rules":["filter-q-gain","filter-high-frequency-stopband","filter-source-loading"]},
+    {"id":"reference","topic":"conversion","step":"interface","facts":[],"terms":["基准源","电压基准","VREF","参考电压"],"rules":["reference-error-budget","reference-startup","reference-transient-load"]},
+    {"id":"mux","topic":"conversion","step":"model","facts":[],"terms":["多路复用","MUX","模拟开关","通道切换"],"rules":["mux-dc-errors","mux-frequency-isolation"]},
+    {"id":"flyback","topic":"power","step":"model","facts":[],"terms":["反激","Flyback"],"rules":["flyback-clamp-loss"]},
+    {"id":"peak","topic":"power","step":"model","facts":[],"terms":["峰值电流模式","斜坡补偿"],"rules":["peak-current-slope-compensation"]},
+    {"id":"isofb","topic":"protection","step":"review","facts":[],"terms":["光耦反馈","隔离反馈","隔离电源"],"rules":["isolated-feedback-tolerance"]},
+    {"id":"ldo","topic":"power","step":"model","facts":[],"terms":["LDO","线性稳压"],"rules":["ldo-dropout-margin","ldo-output-stability","ldo-noise-vs-psrr"]},
+    {"id":"ripple","topic":"bench","step":"bench","facts":[],"terms":["纹波","电源噪声","探头地线"],"rules":["ripple-measurement-loop"]},
+    {"id":"capacitor","topic":"pdn","step":"material","facts":["capacitor"],"terms":["MLCC","X7R","X5R","瓷片电容","贴片电容"],"rules":["mlcc-effective-capacitance","capacitor-frequency-parasitics"]},
+    {"id":"microphonic","topic":"analog","step":"bench","facts":[],"terms":["压电","微音","振动","啸叫"],"rules":["mlcc-microphonic-noise"]},
+    {"id":"ratio","topic":"analog","step":"material","facts":["gain","attenuate","current_voltage","port_equations"],"terms":["标定表","线性组合","信号矩阵","带符号加权","求和放大","分压","电阻匹配","精密电阻","阻值比"],"rules":["resistor-ratio-tolerance","resistor-self-heating-ratio"]},
+    {"id":"leak","topic":"analog","step":"material","facts":[],"terms":["高阻","漏电","保持电容","电容漏电"],"rules":["capacitor-leakage"]},
+    {"id":"rating","topic":"reliability","step":"material","facts":["device"],"terms":["替代","降本","额定","极限","过压","选型"],"rules":["absolute-max-is-not-operating"]},
+    {"id":"land","topic":"manufacturing","step":"assembly","facts":["board"],"terms":["封装","建库","可制造性","DFM","焊盘"],"rules":["ipc-land-density","ipc-assembly-courtyard"]},
+    {"id":"barrel","topic":"manufacturing","step":"assembly","facts":["through"],"terms":["插件","孔铜","过孔","通孔"],"rules":["ipc-pth-hole-copper-tradeoff"]},
+    {"id":"smt","topic":"manufacturing","step":"assembly","facts":[],"terms":["拼板","钢网","回流焊","SMT","贴片装配","量产放行"],"rules":["ipc-datum-fiducial","msl-floor-life","msl-bake-conditions","pcb-bow-twist-method"]},
+    {"id":"simulation","topic":"simulation","step":"verify","facts":["experiment"],"terms":["仿真","SPICE","寄生","宏模型"],"rules":["simulation-model-coverage","simulation-parasitic-layout"]}
+  ],
+  "inference": {
+    "schema": "hardware-port-laws-v1",
+    "model": "grounded-voltage-inputs",
+    "laws": [
+      {"id":"weighted_nodes","owner":"resistor-ratio-tolerance","evidence":[["LIBA56469486BFACE53",30],["LIBA56469486BFACE53",31],["DOC022",24]],"effect":"先从标定数据解系数，按正负贡献合成电导。对地支路必须非负。独立检查电阻比端点与共模泄漏。"},
+      {"id":"source_loading","owner":"filter-source-loading","evidence":[["DOC022",23]],"effect":"合并全部同源分支的最坏负载和源阻压降，不能把上游当成零内阻。"},
+      {"id":"output_drive","owner":"analog-capacitive-load","evidence":[["LIBD3F1DB5447640381",222]],"effect":"负载电容和支路隔离一起求解，核保护电阻前反馈和接收端直流、建立。不得套用书中不同运放的数值。"},
+      {"id":"rail_budget","owner":"opamp-linear-output","evidence":[["DOC022",23]],"effect":"重建全工况端点。目标越出单电源范围时返回反例，低于共模或输出能力时不发起虚假优化。"},
+      {"id":"feedback_path","owner":"opamp-feedback-impedance","evidence":[["LIBA56469486BFACE53",32]],"effect":"识别反相节点与实际反馈支路，比较反馈路径、过孔和参考。中心距不能代替实际走线。"}
+    ],
+    "logic_devices": {
+      "SN74HC00DR": {
+        "operation":"nand2","mpn":"SN74HC00DR","package":"SOIC-14","package_key":"SOIC14",
+        "codes":["C10090"],"file":"sn74hc00.pdf",
+        "source":"TI SCLS181H pp. 3–6, 8–9, 11–14, 24",
+        "sha256":"fa3b155e0ae23f57d7abe99a4c6fe8a88d8862cfbdb7df05029128021f851609",
+        "gates":[["1","2","3"],["4","5","6"],["9","10","8"],["12","13","11"]],
+        "vcc":"14","gnd":"7","supply_v":4.5,"vih_min_v":3.15,"vil_max_v":1.35,"voh_min_v":3.84,
+        "vol_max_v":0.33,"drive_a":0.004,"ci_max_f":1e-11,"tpd_max_s":2.3e-8,
+        "input_transition_max_s":5e-7,"reference_load_f":5e-11,"bypass_f":1e-7,
+        "scope":"商业级 4.5 V 离散工况。输出限值按 ±4 mA，负载电容按应用指导筛查。tPD 为原厂测试条件下的单级预算，不能代替实板时序。"
+      }
+    },
+    "footprints": {
+      "SOIC8":{"package":"SOIC-8","n":8,"pitch_mm":1.27,"columns_mm":5.4,"w_mm":1.55,"h_mm":0.6,"source":"TI SBOS833R p. 88 D0008A"},
+      "SOIC14":{"package":"SOIC-14","n":14,"pitch_mm":1.27,"columns_mm":5.4,"w_mm":1.55,"h_mm":0.6,"source":"TI SCLS181H p. 24 D0014A"}
+    },
+    "device_limits": {
+      "TLV9002IDR": {
+        "origin":"TI SBOS833R pp. 8, 17, 18, 35, 88",
+        "package_key":"SOIC8","names":["OUT1","IN1-","IN1+","GND","IN2+","IN2-","OUT2","V+"],
+        "primitive":{"type":"subckt","name":"TLV9002","file":"tlv9002.lib","dialect":"ps","sha256":"8d482d075395aa6d995354f6289f819120ba66126c88c23fb1113b8c14a81b18","evidence":"Texas Instruments SBOMAL2D ZIP / tlv9002.lib Rev C, subckt IN+ IN- VCC VEE OUT","ports":["IN+","IN-","VCC","VEE","OUT"]},
+        "file":"tlv9002.pdf","sha256":"75802f2461994638da4f24ab654c40a3de8f1b3709a603bbc58115829f5ee8f9",
+        "rail_v":[1.8,5.5],"characterized_at_v":5.0,"offset_v_25c":0.0016,
+        "gbw_typ_hz":1000000.0,"slew_typ_v_per_us":2.0,"bypass_f":1e-7,
+        "model_units":[["3","2","8","4","1"],["5","6","8","4","7"]],
+        "limits_scope":"失调取 5 V、25 °C 数据表测试条件。GBW、压摆率仅典型。实际源、负载、输入共模、温漂和环路裕度需单列验证。"
+      }
+    }
+  },
+  "references": [
+    {
+      "file":"sn74hc00.pdf","title":"TI SCLS181H","url":"https://www.ti.com/lit/ds/symlink/sn74hc00.pdf",
+      "pages":[3,4,5,6,8,9,11,12,13,14,24],"groups":["clock"],
+      "sha256":"fa3b155e0ae23f57d7abe99a4c6fe8a88d8862cfbdb7df05029128021f851609",
+      "when":"logic_nand","action":"表 5-1 绑定全部门和电源，按商业级 4.5 V 工作点核输入电平和负载。第 11 节检查余门。"
+    },
+    {
+      "file":"scba004e.pdf","title":"TI SCBA004E","url":"https://www.ti.com/lit/an/scba004e/scba004e.pdf",
+      "pages":[1,2,3],"groups":["clock"],
+      "sha256":"5d7713f57a2ce8dff1613efba91dcabcea6f306147380225f3f157ae5632f63e",
+      "when":"logic_nand","action":"核 CMOS 输入边沿、慢过渡和断线高阻，不允许把无源脚类型理解为可漂浮。"
+    },
+    {
+      "file":"sboa092b.pdf","title":"TI SBOA092B","url":"https://www.ti.com/lit/an/sboa092b/sboa092b.pdf",
+      "pages":[63,64,65],"groups":["ratio"],
+      "sha256":"b9eeaf64809256cb2e3ef0e988295c96b7037c677b6b057fdb06761f4c3ab842",
+      "action":"依照节点电流关系分解多源求和、反相与平均，按实际电阻比和负载重算。"
+    },
+    {
+      "file":"sboa418.pdf","title":"TI SBOA418","url":"https://www.ti.com/lit/an/sboa418/sboa418.pdf",
+      "pages":[4,5],"groups":["amplifier"],
+      "sha256":"2360f124777228660be5bd3d699a063b7e23172aef355d819abc98edd3df69eb",
+      "action":"接收端带电容时分开核输出脚、隔离电阻和反馈取样点。示例 OPA392 的阻值和裕度不适用于其他器件。"
+    },
+    {
+      "file": "sloa049d.pdf",
+      "title": "TI SLOA049D",
+      "url": "https://www.ti.com/lit/an/sloa049d/sloa049d.pdf",
+      "pages": [
+        10,
+        17
+      ],
+      "groups": [
+        "filter"
+      ],
+      "sha256": "f0648e6b1811cba9e50b91ae4912365ddc7f842bc7a75cd888bce4715766354e",
+      "action": "第 8 节给出二阶级联和低 Q 前置的适用理由。第 11 节检查寄生和布局。不同源阻下重算第一节。"
+    },
+    {
+      "file": "scaa082a.pdf",
+      "title": "TI SCAA082A",
+      "url": "https://www.ti.com/lit/an/scaa082a/scaa082a.pdf",
+      "pages": [
+        9,
+        13,
+        14,
+        15,
+        17
+      ],
+      "groups": [
+        "board",
+        "clock",
+        "pdn",
+        "pair"
+      ],
+      "sha256": "24681796ac36e50f9c6ef5e0b98945b6236ddb9fa620da97597ba62a85990206",
+      "action": "核连续参考、旁路路径及跨层返回孔。图 14 的建议不规定本项目的毫米限值。"
+    },
+    {
+      "file": "scaa045d.pdf",
+      "title": "TI SCAA045 · CDCVF2505",
+      "url": "https://www.ti.com/lit/an/scaa045d/scaa045d.pdf",
+      "pages": [
+        7,
+        8,
+        9
+      ],
+      "groups": [
+        "clock"
+      ],
+      "sha256": "d81a35ead837d62249a411a21603ebcc04da34e343ea122f43b81f1936be22a4",
+      "action": "仅比较端接和布局机理。不得把此时钟器件的驱动阻抗套用到不同逻辑门。"
+    }
+  ]
+}

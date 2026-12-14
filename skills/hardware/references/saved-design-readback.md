@@ -10,5 +10,17 @@
 
 - KiCad 使用 [保存态 CLI](../../pcb-layout-review/references/kicad-native-checks.md) 运行 ERC/DRC 和配对回读。单文件报告的原理图一致性范围保持原有边界。按本机可用版本及报告覆盖认定结果。
 - Altium 优先查保存态。项目成员、计数或截图可用于定位。验证逐脚网和焊盘时须取得同版原生编译网表、可信板对象与原生检查报告。升级现场读取、可能改动其他文档的编译或模态操作按[权限门禁](permission-gates.md)。能力不足时报告覆盖缺口。
+- Altium 共享库有独立的[候选合并与字段回读](../../altium-library/references/library-update-guard.md)。先核条目和保留流，再验证当前模型链接、配套参数、符号与封装的中文描述。
+
 - 已有 EasyEDA 专项沿用保存、同文档重新装载和 fresh readback，保留原生 UUID、pin/pad/net、检查和排除项的出处。
 - 制造产物从同一冻结保存版导出，锁定导出配置与图层、单位、原点。读回 CAM 文件、钻孔层、BOM/CPL 与散列，按实际装配校核。见[制造导出](../../release-pcba-fabrication/references/eda-release-adapters.md)。
+
+## 中文与 Unicode 验收
+
+- 保存前建立按位号或 Unique ID、字段名、源库定位的预期。品牌、描述、型号、单位、中文库名、绝对路径和模型名按原字符核。源文件、脚本输入、Shell 和桥接分别确认编码。先在副本用任务中的中文路径与含 `Ω`、`±`、`℃` 的样本走一遍。原生接口输入无法保真时改用已验证的文件或结构化转义，接收侧回读解码结果及实际路径。
+- Altium 先核正式源库，再用同一预期校验保存的 SchDoc、实际 PCB 模型及适用的 IntLib。按[共享库中文回读](../../altium-library/references/library-update-guard.md#中文写入与复制)运行脚本，核 Unicode、已确认的兼容表示、描述和路径。工程模型解析到的库与目标同版本，并在相关界面检查索引或预览卡片。原生 ERC 与逐脚连通是独立的电气检查。
+- 出现非预期问号、旧兼容值、GBK 字节误解码、重复键或索引滞后时，用可信原文修复最早出错的环节。发布前在相同入口让坏样本被拦截、修复样本通过，再从正式路径检查这批字段。验收记录列出实际文件、字符回读和使用入口覆盖。
+
+## Altium 跨页与公共节点
+
+新增子页或跨页信号时，先从实际顶层起沿项目的 `Net Identifier Scope` 查路径。层级工程逐段核对「子页引脚与导线 → Port → 对应 Sheet Symbol 与同名 Sheet Entry → 父页连线 → 另一子页的入口 → 接收引脚」。项目成员列表有子页、两个 Port 同名、导线与电源符号图上看似重合，都需要分别核连接。检查新供电、参考与地的实际节点成员，尤其是局部去耦和器件地并在一起但整组悬空的情形。记录每个关键链已核到哪一段，最终以同版编译网表核端到端成员。仅有保存态或截图时，可以报告看到的结构缺口，原生连通保留待核。平坦工程按实际作用域检查，严格层级模式另核局部电源端口。 [Altium 连通作用域](https://www.altium.com/documentation/altium-designer/schematic/creating-circuit-connectivity)

@@ -290,15 +290,17 @@ fp.add_component_body_rectangle(
   sha256 동일). 받은 STEP 원본은 `<작업폴더>/<부품>/3d/` 에 **빌드 입력**으로만 둔다 —
   재현용이지 배포물이 아니다
 
-#### STEP 을 어디서 받나 — 무인증으로 되는 곳은 두 군데뿐이다
+#### STEP 来源选择
+
+准确立创 C 号的器件，先走 [独立下载](../../component-sourcing/references/altium-assets.md#独立取得立创-step)并核原厂实物几何，再决定使用原 STEP、对齐后的派生件或按原厂尺寸自建。下表中的 KiCad 包是无可用同型号来源时的通用几何候选，只有型号不相关且外形满足需求时才考虑。
 
 전부 **실제로 눌러서 확인한 것**이다 (2026-08-12).
 
 | 소스 | 접근 | 포맷 | 판정 |
 |---|---|---|---|
-| **KiCad packages3D** (GitHub) | 무인증 200 | STEP | **1순위.** 범용·형상별 카탈로그 |
+| **KiCad packages3D** (GitHub) | 무인증 200 | STEP | 通用几何候选 |
 | 〃 GitLab 미러 | 무인증 200 | STEP | GitHub 죽었을 때 백업 |
-| **EasyEDA / LCSC** | 무인증 200 | **STEP** + OBJ | 2순위. 부품별. 여분 형상 주의 |
+| **EasyEDA / LCSC** | 무인증 200 | **STEP** + OBJ | 已知准确 C 号时优先独立取得 |
 | 벤더 KiCad repo (GitHub) | 무인증 200 | STEP | **그 회사 부품일 때만.** espressif 30개 / sparkfun 324개 / Digi-Key 0개 |
 | easyw `kicad-3d-models-in-freecad` | 무인증 200 | cadquery 생성기 | 카탈로그에 없는 형상을 만들 때. FreeCAD/cadquery 필요 |
 | SnapEDA | **403** | — | 계정 필요 |
@@ -316,7 +318,7 @@ fp.add_component_body_rectangle(
   (**`eda-agent` 도구다. 선택 사항** — 없으면 zip 을 직접 풀어 쓴다.
   `altium-mcp` 와 **동시에 띄우면 안 된다** → `references/tool-traps.md`)
 
-**1순위 — KiCad packages3D.** 파일명이 형상 그 자체라 검색이 쉽다.
+**通用候选 — KiCad packages3D.** 파일명이 형상 그 자체라 검색이 쉽다.
 
 ```
 https://raw.githubusercontent.com/KiCad/kicad-packages3D/master/
@@ -332,7 +334,7 @@ QFN 폴더만 STEP 220개다. **EP 치수까지 파일명에 있으니 데이터
 라이선스: GPLv3 **+ 설계 사용 예외** — 설계에 임베드해도 그 설계가 GPL 이 되지 않는다.
 파일 헤더에 예외 조항이 그대로 들어있다.
 
-**2순위 — EasyEDA / LCSC.** 부품별이라 형상이 정확히 맞는다. 두 엔드포인트가 다르다:
+**准确 C 号的器件 — EasyEDA / LCSC.** 下载后按原厂资料核几何。
 
 ```
 modules.easyeda.com/3dmodel/<uuid>                      -> OBJ   (Altium 못 씀)
@@ -374,7 +376,7 @@ fp.add_embedded_3d_model(model, bounds_mils=(-D/2, -E/2, D/2, E/2),
 - 페이로드는 **zlib 압축되어 PcbLib 안에 들어간다.** 되읽어 `zlib.decompress` 하면
   원본과 sha256 이 같은지 확인할 수 있다 (실측: 360,010 바이트 그대로 복원)
 - STEP 이 없으면 `add_component_body_rectangle` 로 폴백. **분기를 코드에 남겨라**
-- **1번핀 방향 정렬은 좌표로 못 잡는다.** Altium 3D 뷰에서 눈으로 봐야 한다
+- 按[封装放行核对](footprint-release-check.md)从保存库提取模型，应用实际放置，再核 Pin 1 特征、逐脚落点和 PCB 座面。方向可用 CAD 坐标、叠图及可辨识特征核对。
 
 ## 6. 검증 — 개수는 검증이 아니다
 
@@ -471,3 +473,11 @@ Altium 에서는 본체가 핀 이름을 덮고 있을 수 있다. z-order 판�
 | `scripts/diff_symbol.py` | 기준 부품과 3층 비교 (§2) |
 | `scripts/fit_symbol_body.py` | 심볼 본체 최소 크기 계산 (핀 이름 겹침 검사) (§3) |
 | `scripts/measure_drawing.py` | PDF 도면 벡터 실측 (§4) |
+
+## 接线图库文字定位
+
+先从用户认可的同类库件或样图冻结位号、设备名、型号的位置字段和手动定位方式。位号要核独立的 `OverrideNotAutoPosition`，设备名与型号的对应参数要核 `NotAutoPosition`；沿用已经验证为手动的参考时，这些字段应各自读回为 `T`。同时核目标组件的拥有关系、相对坐标、方向、对齐、字体、可见性和参数文本。给每个字段记录对应对象，不对其它组件全局改 Auto Position。
+
+对明确要求手动位置的 SchLib 目标，在 `check_library_update.py` 计划的相应 `targets` 项加 `"manual_text": {"designator": true, "parameters": ["DeviceName", "Comment"]}`。参数名按可信样本填写。它逐项要求所声明的保存标志为 `T`，缺记录或标志会拦截。位号和参数可各自声明，用于只需部分手动的样式。实际放置读回仍有独立记录。
+
+发布前用相应消费入口放入隔离测试 `.WirDoc`。从 Components 放置代表件，保存重开，核三行文本是否仍在预期位置，并对照针热点及样图。库预览结果只覆盖库坐标。现场授权或本机依赖不足时登记实际放置待验。测试库隔离与清理由[候选副本门禁](library-update-guard.md#候选副本门禁)约束；项目针表和线束交付交[系统接线流程](../../hardware/references/wiring-diagrams.md)。

@@ -1,0 +1,238 @@
+{
+  "schema": "hardware-brief-v1",
+  "id": "DUAL-FILTER",
+  "revision": "E1",
+  "variant": "BENCH",
+  "intent": "两路模拟振动传感器接入 3.3 V ADC 模块。四层板抗混叠，核有源滤波器、容性负载、通道串扰和采样回踢",
+  "input_kind": "example",
+  "board": {
+    "width_mm": 62,
+    "height_mm": 54,
+    "trace_mm": 0.2,
+    "clearance_mm": 0.2,
+    "layers": 4,
+    "anchors": {
+      "J1": [
+        31,
+        5
+      ],
+      "J2": [
+        31,
+        49
+      ]
+    },
+    "routing": {
+      "critical": [
+        "VS1",
+        "VS2",
+        "Y1",
+        "Y2"
+      ],
+      "return_mm": 2.5
+    }
+  },
+  "assumptions": [
+    "公开结构示例。器件、库存、制造与实测按项目补证。",
+    "内置简化运放仅用于示意，不证明该型号频响，取得匹配的厂商模型后才可用于比较。"
+  ],
+  "ports": {
+    "J1": {
+      "value": "IN",
+      "pins": [
+        "GND",
+        "VS1",
+        "V5",
+        "VS2",
+        "GND"
+      ],
+      "purpose": "试验排针，按脚号接线"
+    },
+    "J2": {
+      "value": "ADC",
+      "pins": [
+        "GND",
+        "Y1",
+        "GND",
+        "Y2",
+        "GND"
+      ],
+      "purpose": "试验排针，按脚号接线"
+    }
+  },
+  "devices": {
+    "dual": {
+      "kind": "IC",
+      "mpn": "TLV9002IDR",
+      "package": "SOIC8",
+      "names": [
+        "OUT1",
+        "IN1-",
+        "IN1+",
+        "GND",
+        "IN2+",
+        "IN2-",
+        "OUT2",
+        "V+"
+      ],
+      "source": "TI TLV9002 Rev R, SOIC package, pp. 8 and 88",
+      "models": [
+        {
+          "type": "opamp",
+          "order": [
+            "3",
+            "2",
+            "8",
+            "4",
+            "1"
+          ],
+          "gain": 100000,
+          "ro": 5
+        },
+        {
+          "type": "opamp",
+          "order": [
+            "5",
+            "6",
+            "8",
+            "4",
+            "7"
+          ],
+          "gain": 100000,
+          "ro": 5
+        }
+      ]
+    }
+  },
+  "packages": {
+    "SOIC8": {
+      "source": "TI TLV9002 SOIC pp.8,17,88",
+      "mpn": "TLV9002IDR",
+      "pads": {
+        "1": {
+          "x": -2.7,
+          "y": -1.905,
+          "width": 1.55,
+          "height": 0.6
+        },
+        "2": {
+          "x": -2.7,
+          "y": -0.635,
+          "width": 1.55,
+          "height": 0.6
+        },
+        "3": {
+          "x": -2.7,
+          "y": 0.635,
+          "width": 1.55,
+          "height": 0.6
+        },
+        "4": {
+          "x": -2.7,
+          "y": 1.905,
+          "width": 1.55,
+          "height": 0.6
+        },
+        "5": {
+          "x": 2.7,
+          "y": 1.905,
+          "width": 1.55,
+          "height": 0.6
+        },
+        "6": {
+          "x": 2.7,
+          "y": 0.635,
+          "width": 1.55,
+          "height": 0.6
+        },
+        "7": {
+          "x": 2.7,
+          "y": -0.635,
+          "width": 1.55,
+          "height": 0.6
+        },
+        "8": {
+          "x": 2.7,
+          "y": -1.905,
+          "width": 1.55,
+          "height": 0.6
+        }
+      }
+    }
+  },
+  "blocks": [
+    {
+      "id": "filter",
+      "function": "active_chain",
+      "driver": "dual",
+      "pinmap": {
+        "1": "out_a",
+        "2": "minus_a",
+        "3": "plus_a",
+        "4": "gnd",
+        "5": "plus_b",
+        "6": "minus_b",
+        "7": "out_b",
+        "8": "vdd"
+      },
+      "input": "VS1",
+      "output": "Y1",
+      "copies": [
+        {
+          "input": "VS2",
+          "output": "Y2"
+        }
+      ],
+      "source_ohm": 50,
+      "load_ohm": 100000,
+      "load_f": 5e-11,
+      "supply": "V5",
+      "supply_v": 5,
+      "vin_min_v": 0.3,
+      "vin_max_v": 2.6,
+      "headroom_v": 0.15,
+      "dc_error_v": 0.015,
+      "mask": [
+        {
+          "hz": 100,
+          "min": -0.8,
+          "max": 0.4
+        },
+        {
+          "hz": 2000,
+          "min": -0.8,
+          "max": 0.4
+        },
+        {
+          "hz": 45000,
+          "max": -47
+        }
+      ],
+      "resistors": [
+        4700,
+        6800,
+        10000,
+        18000
+      ],
+      "capacitors": [
+        1e-9,
+        2.2e-9
+      ],
+      "series": [
+        33,
+        47
+      ],
+      "r_tol": 0.01,
+      "c_tol": 0.05,
+      "bypass_f": 1e-7,
+      "bypass_tol": 0.1
+    }
+  ],
+  "evidence": [
+    "TI TLV9002IDR Rev R / D package",
+    "TI SLOA049D §8",
+    "TI SLOA024B Fig. 2"
+  ],
+  "requirements": [
+    "输入 0.3–2.6 V，接收端 100 kΩ 并 50 pF。仅离散频点允许判定。"
+  ]
+}

@@ -11,6 +11,7 @@ import unicodedata
 BOOK_ID = re.compile(r"[A-Za-z0-9_-]+", re.ASCII)
 DIGEST = re.compile(r"[a-f0-9]{64}", re.ASCII)
 OCR_NOTE = "公式、单位及图表以相同版次的原页为准。"
+ASSETS = Path(__file__).resolve().parents[1] / "assets" / "ocr-books"
 
 
 def valid_book_id(value):
@@ -32,15 +33,19 @@ def load_books(directory):
     ):
         raise ValueError("书籍数据格式不受支持")
     books = {}
-    seen_ids = set()
+    seen_ids, seen_files = set(), set()
     for book in catalogue["books"]:
         if not isinstance(book, dict):
             raise ValueError("索引中的书目须为对象")
         book_id = book.get("id")
-        if (
-            not valid_book_id(book_id) or book_id.casefold() in seen_ids
-            or book.get("pages_file") != f"{book_id}.jsonl.gz"
-        ):
+        filename = book.get("pages_file")
+        if not isinstance(filename, str) or not filename.endswith(".jsonl.gz"):
+            raise ValueError(f"正文文件名无效：{book_id}")
+        leaf = PureWindowsPath(filename)
+        if (not valid_book_id(book_id) or book_id.casefold() in seen_ids
+                or leaf.name != filename or leaf.is_reserved() or ":" in filename
+                or filename.casefold() in seen_files
+                or (directory / filename).resolve().parent != directory.resolve()):
             raise ValueError(f"书籍编号重复或正文文件名无效：{book_id}")
         if (
             type(book.get("pdf_pages")) is not int or book["pdf_pages"] < 1
@@ -50,6 +55,7 @@ def load_books(directory):
         ):
             raise ValueError(f"书目元数据无效：{book_id}")
         seen_ids.add(book_id.casefold())
+        seen_files.add(filename.casefold())
         books[book_id] = book
     return books
 
@@ -118,7 +124,7 @@ def show(result, status=0):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("--library", required=True, type=Path, help="用户提供的 OCR 索引目录")
+    parser.add_argument("--library", type=Path, help="用户提供的 OCR 索引目录")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("status", help="列出该目录的书目和 OCR 覆盖", allow_abbrev=False)
     query = sub.add_parser("search", help="按书检索同一页中的关键词", allow_abbrev=False)
@@ -129,6 +135,11 @@ def main():
     read.add_argument("book")
     read.add_argument("pdf_page", type=int, help="PDF 物理页，从 1 开始")
     args = parser.parse_args()
+    if args.library is None:
+        if (ASSETS / "manifest.json").is_file():
+            args.library = ASSETS
+        else:
+            parser.error("请用 --library 指定 OCR 索引目录")
 
     try:
         books = load_books(args.library)

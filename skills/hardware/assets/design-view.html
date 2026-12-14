@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; img-src 'self' file:; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>设计复核 · 硬件设计工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.58 "Segoe UI","Microsoft YaHei",sans-serif;color:#132f40;background:#f4f7f8;--line:#cfdbdf;--muted:#486573;--accent:#006c63;--fail:#a73020;--hold:#80530c}
+a{color:var(--accent);text-underline-offset:3px}button,a,input,textarea{font:inherit}button{cursor:pointer;color:inherit;background:white;border:1px solid var(--line);padding:7px 13px;border-radius:5px}
+button:hover{border-color:var(--accent)}:focus-visible{outline:3px solid #d58518;outline-offset:3px}button[aria-pressed=true],.cta{background:var(--accent);color:white;border-color:var(--accent)}
+header{background:white;display:flex;align-items:center;min-height:66px;gap:22px;border-bottom:1px solid var(--line);padding:12px 28px;flex-wrap:wrap}
+header strong{display:flex;align-items:center;gap:11px;font-size:19px}header nav{display:flex;gap:18px;flex-wrap:wrap;margin-left:auto;font-size:14px}.mark{width:27px;height:27px;color:var(--accent)}
+.wrapper{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1820px;margin:0 auto}aside{color:#e8f4f5;background:#102d3d;padding:26px 16px;min-height:calc(100vh - 66px)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(22px,2vw,30px);line-height:1.38;max-width:45em;overflow-wrap:anywhere;text-wrap:pretty}h2{font-size:18px}h3{font-size:15px;margin:20px 0 6px}
+aside h2{padding:0 9px;font-size:16px}aside p,aside small{color:#b9d3de}aside p{margin:12px 9px 20px;font-size:14px}aside button{background:transparent;border:0;color:white;text-align:left;padding:12px;width:100%;display:block;overflow-wrap:anywhere;min-height:82px}
+aside button[aria-pressed=true]{background:#184f50;box-shadow:inset 3px 0 #70d6bd}aside button:hover{background:#214655}aside button b{display:block;font-size:16px;font-weight:600}aside small{display:block;font-size:13px;padding-top:4px}
+main{min-width:0;padding:25px clamp(22px,3vw,46px) 60px}#id{display:block;color:var(--accent);font-weight:600;letter-spacing:.02em;font-size:14px;margin-bottom:6px}.scope,.desc{color:var(--muted);font-size:14px;overflow-wrap:anywhere}.scope{margin-top:10px}
+#tabs{margin-top:18px;border-bottom:1px solid var(--line);display:flex;gap:20px;flex-wrap:wrap}
+#tabs button{padding:10px 0;font-weight:600;border:none;border-bottom:3px solid transparent;background:none;color:var(--muted);border-radius:0}
+#tabs button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+section{background:white;padding:21px 23px;border:1px solid var(--line);border-radius:6px;margin-top:18px;min-width:0}section *{overflow-wrap:anywhere}section p{max-width:76ch;margin-top:8px}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:20px}.row{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}.actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.actions button{font-size:14px;padding:6px 11px}.scroll,.drawing{overflow:auto;max-width:100%;margin-top:13px}
+table{width:100%;font-size:14px;text-align:left;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}td,th{padding:10px 13px;border-bottom:1px solid #dce4e8}th{background:#f1f5f6;color:#3c5866;font-weight:600}td:first-child{font-weight:550}td.num,th.num{text-align:right}.good{color:var(--accent)}.bad{color:var(--fail);font-weight:600}.hold{color:var(--hold)}.callout{border-left:3px solid var(--accent);padding:8px 14px;margin-top:14px;background:#edf7f5}.callout.bad{background:#fff1eb;border-color:#b34728}
+.drawing{min-height:180px;max-height:615px;background:#fff;border-block:1px solid var(--line)}.drawing img{display:block;margin:auto;width:100%;min-width:550px}.drawing.zoom img{width:170%;min-width:1050px}.drawing.board img{background:#111b32;width:72%;padding:12px}.drawing.board.zoom img{width:125%}ul{padding-left:20px;line-height:1.8}li+li{margin-top:8px}
+code,.mono,textarea{font-family:Consolas,ui-monospace,monospace}.mono{font-size:13px}textarea{border:1px solid #9aadb7;padding:12px;width:100%;resize:vertical;border-radius:5px;font-size:14px}
+details{margin:10px 0}summary{cursor:pointer;padding:7px 0;color:#006c63}#feedback{display:block;margin-top:10px}#current{font-size:14px;color:#244d58;margin:17px 0 0}
+@media(max-width:980px){.grid{display:block}.wrapper{grid-template-columns:196px minmax(0,1fr)}main{padding:20px}section{padding:15px}.drawing.board img{width:100%}}
+@media(max-width:760px){.wrapper{display:block}header{padding:13px 17px;gap:9px}header nav{gap:14px;margin-left:0;width:100%}aside{min-height:0;padding:12px 14px}aside p{display:none}#options{display:flex;gap:4px;overflow-x:auto;padding:4px 0}aside h2{font-size:14px}aside button{min-width:164px;width:170px;flex-shrink:0;padding:9px;min-height:72px}aside button b{font-size:14px}aside small{font-size:12px}main{padding:16px}#tabs{gap:0 15px}#tabs button{font-size:14px}.actions button{min-height:40px}.scroll table{font-size:13px}.drawing{max-height:380px}.drawing img{min-width:520px}}
+</style></head>
+<body>
+<header><strong><svg viewBox="0 0 28 28" class="mark" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="24" height="24" rx="4"/><path d="M2 14h6l3-7 5 14 3-7h7"/></svg>硬件设计工作台</strong><nav id="links" aria-label="原始工件"></nav></header>
+<div class="wrapper"><aside><h2>候选方案</h2><p id="summary"></p><div id="options"></div><p>点选方案可复查失败工况。只有入选方案生成原生工程。</p></aside>
+<main><div id="id"></div><h1 id="intent"></h1><p id="scope" class="scope"></p><div id="tabs" aria-label="复核内容"></div><div id="current" role="status"></div><div id="panel"></div></main></div>
+<script id="record" type="application/json">__EXPERIMENT__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), D=JSON.parse($("record").textContent), chosen=D.decision.selected;
+let current=chosen||1, tab="量测对照", image=Object.keys(D.plots)[0], zoom=false;
+const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>n==null?"—":Number.isFinite(+n)?(+n).toLocaleString("en-US",{useGrouping:false,maximumSignificantDigits:7}):String(n);
+const names={simulated:"仿真达标",open:"待补证",rejected:"已排除",pass:"达标",fail:"越界",needs_evidence:"待核",prepared:"未运行"};
+const cn=v=>names[v]||v, tone=v=>v==="pass"||v==="simulated"?"good":v==="fail"||v==="rejected"?"bad":"hold";
+function table(head,rows){
+ if(!rows.length)return '<p class="desc">当前方案缺少这类可核数据。</p>';
+ return '<div class="scroll" tabindex="0"><table><thead><tr>'+head.map(x=>"<th>"+esc(x)+"</th>").join("")+"</tr></thead><tbody>"+rows.map(r=>"<tr>"+r.map(x=>"<td>"+x+"</td>").join("")+"</tr>").join("")+"</tbody></table></div>";
+}
+const ul=a=>a.length?"<ul>"+a.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>":"";
+const sec=(title,body)=>"<section><h2>"+esc(title)+"</h2>"+body+"</section>";
+const metrics=trial=>(trial.results||[]).flatMap(t=>Object.entries(t.measurements||{}).map(([key,m])=>{
+ const lim=trial.limits[t.id][key],value=Number(m.value),gap=Math.min(value-(lim.min??-Infinity),(lim.max??Infinity)-value);
+ const scale=m.unit==="s"&&Math.abs(value)<.001?1e6:m.unit==="V"&&Math.abs(value)<.05?1000:1;
+ const cv=x=>x==null?"—":fmt(+x*scale);
+ const point=lim.hz?fmt(lim.hz)+" Hz":t.id;
+ return ["<b class='"+tone(m.status)+"'>"+esc(cn(m.status))+"</b>",esc(point+" · "+key),esc(lim.net),
+          esc(cv(m.value)),esc(scale===1?m.unit:scale===1e6?"µs":"mV"),esc(cv(lim.min)),esc(cv(lim.max)),
+          "<span class='"+tone(m.status)+"'>"+esc(cv(gap))+"</span>"];
+}));
+function choice(t){
+ const words={dual_buffer:"两级独立缓冲",one_rc:"单级 RC",two_rc:"两级无源 RC",single_shunt:"单只分流",parallel_shunt:"并联分流",inverting_push_pull:"反相推挽",bias_pullup:"输入上拉",loaded_divider:"带载分压",noninverting:"同相放大",indicator_series:"指示灯限流"};
+ return t.choices.map(s=>{
+  if(!s.topology)return (s.tune||[]).join(", ")+" · "+fmt(s.value);
+  const name=words[s.topology]||s.topology.split("_").map(k=>({s:"串",p:"并"}[k[0]]||k[0])+k.slice(1)).join(" · ");
+  return name+(s.device_candidate?" / 备选器件":"")+(s.settings.r?" "+fmt(s.settings.r)+" Ω":"");
+ }).join(" + ")||"指定连接";
+}
+function reasoning(t){
+ const c=t.proof, ex=D.exploration?.[0];
+ if(!c||!ex)return "";
+ const lines=[];
+ if(c.matrix){
+  const ch=t.channels.filter(row=>!row.parked);
+  for(const [out,weights]of Object.entries(c.matrix)){
+   const path=ch.find(j=>j.output===out);
+   const transfer=Object.entries(weights).map(([key,w],i)=>(w<0?"− ":i?"+ ":"")+(Math.abs(w)===1?"":fmt(Math.abs(w))+" × ")+key).join(" ");
+   const bound=t.choices[0]?.settings?.error_bound_v?.[out];
+   lines.push(out+" = "+transfer+"　·　"+(path?.active?path.driver+" 单元 "+path.unit:"无源网络")+
+    (path?.feed?"，反馈 "+path.feed:"")+(path?.isolate?"，隔离 "+path.isolate:"")+
+    (bound!=null?"　·　误差包络 "+fmt(1000*bound)+" mV":""));
+  }
+  const origins=c.laws.map(l=>l.effect+"　"+l.evidence.map(e=>e.id+" p."+e.pdf_page+" · "+(e.status==="page_read"?"已读":"待核")).join("、"));
+  return sec("端口标定与求解结果","<p>枚举 "+fmt(ex.examined)+" 组节点参数，保留 "+fmt(ex.surviving)+" 组候选。筛选范围仅限当前器件与负载。</p>"+ul(lines)+
+   "<details><summary>哪些资料约束了求解</summary>"+ul(origins)+"<p>"+esc(c.scope)+"</p></details>");
+ }
+ if(c.physical_truth){
+  for(const gate of ex.connections)lines.push(gate.out+" = NAND("+gate.a+", "+gate.b+")");
+  const skew=c.arrival;
+  const warnings=skew.examples.map(x=>x.output+"　输入 "+x.start.join("")+" → "+x.via.join("")+" → "+x.end.join("")+" 时，输出可能为 "+x.levels.join(" → "));
+  return sec("逻辑推导与切换反例","<p>枚举 "+fmt(ex.examined)+" 个状态，按实际针号核对 "+c.physical_truth.length+" 行。余门 "+c.unused_gates+" 个。</p>"+ul(lines)+
+   "<p>输入依次为 "+esc(skew.input_order.join("、"))+"。"+esc(skew.scope)+"</p>"+ul(warnings));
+ }
+ return "";
+}
+function review(t){
+ const errors=(t.results||[]).filter(x=>x.error).map(x=>x.id+" · "+x.error);
+ const reasons=[...(t.hard_conflicts||[]),...(t.model_gaps||[]),...errors];
+ for(const test of t.results||[]){
+  for(const row of test.ac_check||[]){
+   if(!row.agrees||!row.within)reasons.push(test.id+" / "+row.id+"，独立复算 "+fmt(row.analytic)+"，仿真 "+fmt(row.native)+(row.review_above_db?"，模型差异复查线 "+row.review_above_db+" dB":""));
+  }
+ }
+ if(t.retry)reasons.push("下一轮保留原指标，优先调整 "+t.retry.change.map(x=>x.id+" · "+x.from+" → "+x.to).join("、"));
+ if(t.stale_hardware)reasons.push("原结构已被独立反例推翻。");
+ if(t.missing_refs?.length)reasons.push("待匹配物料 "+t.missing_refs.join("、"));
+ const rejected=(t.reports||[]).flatMap(row=>row.rejected.map(s=>s.join(" · ")));
+ const warnings=(t.results||[]).filter(v=>v.warnings?.length).map(v=>v.id+" · "+v.warnings.join(" / ")+(v.ac_check?.every(m=>m.agrees)?"，已与独立节点解比较":"，需人工复核"));
+ const rows=metrics(t);
+ const metricsTable=table(["结果","工况与指标","节点","测值","单位","下限","上限","裕量"],rows);
+ const card='<p class="desc">每项仅对应列出的仿真工况。裕量取实值与最近上下限的距离，负值表示越界。</p>';
+ const details=t.choices.map(x=>"<details><summary>"+esc(x.block||"联动值")+" · "+esc(x.topology||x.tune)+"</summary><p class='mono'>"+esc(JSON.stringify(x.settings??x.value))+"</p><p>"+esc(x.next_experiment)+"</p></details>").join("");
+ return reasoning(t)+(reasons.length?'<div class="callout bad">'+ul(reasons)+'</div>':"")+sec("仿真结果",card+metricsTable+
+ (warnings.length?'<details><summary>原生日志与独立复算</summary>'+ul(warnings)+'</details>':""))+
+ '<div class="grid">'+sec("方案选择",details+ul(rejected))+sec("后续验证",ul(D.decision.todo||[D.decision.message]))+'</div>';
+}
+function drawing(t){
+ if(current!==chosen)return sec("原生工程","<p>当前为对照组，切换到入选方案可查看真实保存态图纸。</p>");
+ if(!image)return sec("工程文件","<p>当前没有可显示的原生导出，需补 KiCad 导出证据。</p>");
+ const actions=Object.keys(D.plots).map(k=>'<button data-layer="'+esc(k)+'" aria-pressed="'+(k===image)+'">'+esc(k)+'</button>').join("")+'<button id="zoom">'+(zoom?"适应宽度":"放大")+'</button>';
+ const details='<div class="row"><h2>保存态图纸</h2><div class="actions">'+actions+'</div></div>'+
+ '<div class="drawing '+(zoom?"zoom":"")+(image.includes("原理图")?"":" board")+'" tabindex="0"><img src="'+esc(D.plots[image])+'" alt="'+esc(image)+'"></div>';
+ const checks=Object.entries(D.ecad.findings).map(([key,r])=>[esc(key.toUpperCase()),esc(r.counts?.error??"未核"),esc(r.counts?.warning??"未核"),esc(r.status||"未核")]);
+ const layout=(D.layout?.candidates||[]).map(x=>[x.candidate===D.layout.selected?"入选":"对照",fmt(x.candidate+1),fmt(x.length_mm),fmt(x.vias),fmt(x.unfinished?.length),esc(x.local?.map(v=>v.pins.join("–")+"  "+v.actual_mm+" mm").join(" / ")||x.error||"—")]);
+ const ad=D.altium;
+ const native=ad?.status==="offline_readback"?"AD 保存文件已核 · "+Object.keys(ad.schematic.component_uid).length+" 个实例 · "+ad.schematic.compiled_nets+" 个网络"+(ad.board?" · "+ad.board.active_layers.length+" 层 / "+ad.board.copper_audit.segments+" 段走线 / "+ad.board.copper_audit.vias+" 个过孔":"")+"。此回执不含 AD 现场编译与 DRC。":ad?.reason||"";
+ const checks2=(D.layout?.integrity?.limits||[]).map(r=>[esc(r.what),esc(r.net||r.nets?.join(" / ")||"参考面"),esc(r.actual_mm??r.mm??r.nearest_mm??r.layer??r.actual??r.crossings?.length),esc(r.max_mm??r.budget_mm??r.skew_mm??r.max??"—"),r.ok?"满足":"待改"]);
+ return '<section>'+details+'<p class="desc">'+esc(native)+'</p><p class="desc">'+(D.ecad.version?'KiCad '+esc(D.ecad.version)+' · '+esc(D.ecad.scope):'未调用 KiCad 现场或命令行。')+'</p></section>'+
+ (checks2.length?sec("布线约束与换层回流",table(["项目","网络","实际","上限","结果"],checks2)):"")+
+ sec("原生检查",table(["项目","错误","警告","原始覆盖状态"],checks))+(layout.length?sec("布局与走线",table(["选择","轮次","长度 mm","过孔","未连接","局部间距"],layout)):"");
+}
+function parts(t){
+ const rows=(t.reports||[]).map(r=>{const s=r.selection||{};return [esc(r.refs.join(", ")),esc(r.identity),esc(s.mpn||"待核"),esc(s.brand),esc(s.lcsc_code),esc(s.package||r.footprint),fmt(r.units),fmt(s.stock),s.checked_unix?esc(new Date(s.checked_unix*1000).toISOString().slice(0,16).replace("T"," ")):"—"]});
+ return sec("物料与库存",'<p class="desc">同一库存池累计需求。可售数为查询时的快照，未核实的步长、资格和寿命不能由现货替代。</p>'+table(["位号","值","完整型号","品牌","料号","封装","需求量","可售量","查询时间 UTC"],rows))+
+ sec("引脚与网络",table(["位号","封装键","连接"],(t.parts||[]).map(p=>[esc(p.ref),esc(p.package),esc(Object.entries(p.pins).map(([k,n])=>k+" "+(n||"NC")).join("　"))])));
+}
+function evidence(){
+ const rows=D.knowledge.source_pages.map(row=>[esc(row.title),esc(row.position),esc(row.status==="page_read"?"原页已读":row.status),esc(row.function)]);
+ const manufacturer=(D.knowledge.primary||[]).map(x=>x.title+" · PDF "+x.pages.join("、")+" 页 · "+(x.status==="local_file_verified"?"已核文件":"待取证")+"　"+x.action);
+ const use=D.knowledge.use, ledger=D.ledger;
+ const acts={screened:"已筛查",report_only:"范围说明",calculated:"已计算",needs_evidence:"缺依据",revise:"须重选",placement_requested:"纳入摆件",checked:"已核本项"};
+ const trail=ledger&&use?sec("依据怎样改变设计",'<p>共筛查 '+ledger.screened+" 条，涉及 "+ledger.applicable+" 条，"+ledger.applied_rules.length+" 条留有动作记录。动作不等于风险已关闭。</p>"+table(["规则","对象","动作","结果与边界"],ledger.events.map(v=>[esc(v.rule),esc(v.at),esc(acts[v.action]||v.action),esc(v.reason)]))+
+ '<details><summary>仍须专项核实 · '+ledger.unresolved.length+" 条</summary>"+table(["规则","最低补证"],ledger.unresolved.map(r=>[esc(r.rule),esc(r.action)]))+"</details>"):"";
+ const pages=use?sec("规则原页与检索范围",'<p>已读 '+D.knowledge.verified_pages+" 个不同原页。资料架匹配 "+use.additional_leads.length+" 条候选。仅凭关键词命中不能形成判据。</p>"+table(["规则","触发","原件及物理页"],Object.entries(use.applicable).map(([id,v])=>[esc(id),esc(v.via.join(" / ")),esc(v.evidence.map(t=>t.id+" p."+t.pdf_page+" · "+(t.status==="page_read"?"已读":t.status)).join(" / "))]))):"";
+ return trail+pages+sec("设计依据",ul(D.knowledge.conditions)+ul(manufacturer)+table(["资料","文件页","取证","适用环节"],rows)+ul(D.knowledge.source_pages.map(v=>v.look_for)))+
+ (D.firmware?sec("固件接口",ul(D.firmware.map(v=>v.signal+" · "+v.action))):"")+
+ sec("假设与反证",ul([...(D.brief.assumptions||[]),...D.knowledge.actions.map(x=>x.challenge)]))+
+ (D.feedback?sec("工况回流",ul([D.feedback.kind,...D.feedback.counterexamples,...D.feedback.condition_changes.map(v=>v.id+"　"+fmt(v.previous)+" → "+fmt(v.guard))])):"");
+}
+function edit(){
+ return sec("派生下一轮输入",'<p>只编辑输入副本。导出的新输入需要重新综合和验证，不会更改当前图纸或测量值。</p><label for="editor"><h3>工程输入 · SI 数值</h3></label><textarea spellcheck="false" id="editor" rows="17">'+esc(JSON.stringify(D.brief,null,2))+'</textarea><div class="row"><button id="restore">恢复原输入</button><button id="export" class="cta">导出新输入</button></div><output id="feedback" role="status"></output>');
+}
+function refresh(){
+ const trial=D.trials[current-1];
+ $("current").textContent="方案 "+String(current).padStart(2,"0")+"　"+choice(trial)+"　·　"+(current===chosen?"入选方案":"对照方案");
+ $("options").innerHTML=D.trials.map(t=>'<button data-id="'+t.trial+'" aria-pressed="'+(t.trial===current)+'"><b>'+String(t.trial).padStart(2,"0")+'　'+(chosen===t.trial?"入选 · ":"")+esc(cn(t.state))+'</b><small>'+esc(choice(t))+'</small></button>').join("");
+ $("tabs").innerHTML=["量测对照","图纸与布局","器件与接线","依据与假设","下一轮"].map(k=>'<button data-tab="'+k+'" aria-pressed="'+(k===tab)+'">'+k+'</button>').join("");
+ $("panel").innerHTML=({"量测对照":review,"图纸与布局":drawing,"器件与接线":parts,"依据与假设":evidence,"下一轮":edit})[tab](trial);
+}
+const object=D.brief;
+$("id").textContent=object.id+"　/　"+object.revision+"　/　"+object.variant;
+$("intent").textContent=object.intent;
+$("scope").textContent=(D.decision.status==="candidate_checked"?"候选已核，限声明模型与保存态":D.decision.status==="rejected"?"本轮没有合格候选":"仍需补证")+(D.decision.supply_qualification==="pending"?"　·　制造商与物料资格待核":"")+"　·　未验证实板，未获生产放行";
+$("summary").textContent="已比较 "+D.trials.length+" 组，"+D.trials.filter(t=>t.state==="rejected").length+" 组排除。";
+$("links").innerHTML=(D.ecad?.exports?.["Design.pdf"]?.status==="saved"?'<a href="ecad/Design.pdf">图纸 PDF</a>':"")+(D.ad?'<a href="ad-fields.html">AD 选型表</a>':"")+(chosen?'<a href="engineering-bom.csv">工程 BOM</a>':"")+'<a href="decision.json">判定记录</a>';
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.id==="export"){
+  try{const record=JSON.parse($("editor").value);if(record.schema!=="hardware-brief-v1"||!record.intent||!record.id||(!record.parts&&!record.blocks&&!record.behavior))throw Error("需要工程身份、意图和端口行为、功能块或接线。");
+   if(record.behavior&&(record.parts||record.blocks||record.tests||record.search))throw Error("端口综合不能混入手工接线或替换验收试验。");
+   const uri=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:"application/json"}));
+   const a=document.createElement("a");a.href=uri;a.download="next-brief.json";a.click();setTimeout(()=>URL.revokeObjectURL(uri),2000);$("feedback").textContent="新输入已导出，需由 realize 重新验证。";
+  }catch(err){$("feedback").textContent="无法导出，请核对输入。"+err.message}return;
+ }
+ if(b.id==="restore"){$("editor").value=JSON.stringify(D.brief,null,2);$("feedback").textContent="已恢复。";return}
+ if(b.dataset.id){current=Number(b.dataset.id);tab="量测对照"}
+ else if(b.dataset.tab)tab=b.dataset.tab;else if(b.dataset.layer){image=b.dataset.layer;zoom=false}
+ else if(b.id==="zoom")zoom=!zoom;else return;
+ const focus=b.dataset.id?'[data-id="'+current+'"]':b.dataset.tab?'[data-tab="'+tab+'"]':b.dataset.layer?'[data-layer="'+image+'"]':'#zoom';
+ refresh();document.querySelector(focus)?.focus({preventScroll:true});
+});
+refresh();
+</script></body></html>

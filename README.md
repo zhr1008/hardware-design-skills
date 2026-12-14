@@ -1,5 +1,7 @@
 # Hardware Design Skills
 
+工作树中的[正向设计、多层板和 Altium 工程](skills/hardware/references/altium-multilayer.md)把需求、真实脚号、选料、原生格式副本和独立校验串在一起。可从[双通道滤波](skills/hardware/assets/design-briefs/dual-filter.json)或[差分转接板](skills/hardware/assets/design-briefs/paired-link.json)开始。公开示例不带私有教材、供应商模型或现场签核。
+
 面向电子硬件设计、固件与验证的 **48 项可独立调用技能**。`$hardware` 负责规划、设计、深审、ECO、仿真验收、Bring-up 和制造放行。它先由实际电路原型展开风险，读本机依据，再完成工程取舍、实施和验收。查器件、按接线画图和报告转换可直达专项。
 
 [v0.7.1 下载](https://github.com/zhr1008/hardware-design-skills/releases/tag/v0.7.1) · [快速开始](#快速开始) · [使用示例](#在-codex-里怎么用) · [架构图](#架构与分工) · [48 项技能速览](#48-项技能速览) · [模块手册](docs/architecture-guide.md) · [更新日志](CHANGELOG.md)
@@ -9,6 +11,8 @@
 **主分支**已加入模块包复用、正式系统契约、写后保存态回读，以及原理图风格与 Altium 库件批量核验。下载链接继续指向最近的标记版本。要试用这些更新，可检出主分支并用随仓安装器安装到独立目标。 [模块包](skills/hardware-project-library/references/module-packs.md) · [系统契约](skills/hardware/references/system-contract.md) · [原理图风格与验收](skills/hardware/references/schematic-style.md)
 
 ## 快速开始
+
+需要把工程目标落到具体器件和图纸时，见[正向设计与独立复验](skills/hardware/references/design-realization.md)。输入可混合功能目标、引脚连接和可调参数。工作态可比较候选、匹配渠道快照、生成可编辑 KiCad 项目与独立试验库，再用仿真、保存态和台架反例修正。原厂模型、私有资料和现场软件按各自授权提供。
 
 ### 安装
 
@@ -38,6 +42,7 @@ python -X utf8 skills/hardware/scripts/backend_doctor.py
 | 「3.3 V GPIO 低速驱动 LED，Vf 约 2.0 V，1 kΩ 改成 680 Ω 可以吗？」 | 直接算改前、改后电流和功耗，列带载输出、最坏角点和额定边界，按题面给条件结论。 |
 | 「按这些接口要求独立设计一个模拟前端，给原理图和验算。」 | 可测要求、本机原文、关键方案取舍、按指定格式实现的原理图和验证边界。 |
 | 「用 `$hardware` 画一张 RC 低通示意图，给 SVG。」 | Schemdraw 源码和 SVG。需要可编辑的工程原理图时，写明 Altium、EasyEDA Pro 或 KiCad。 |
+| 「按这版板的针表出给装配工位用的接线图。」 | 先核工位用途、两端实物针位和方向，再按目标格式出图并回读实际导线。只建接线图库时停在库件验收。 [接线图与线束流程](skills/hardware/references/wiring-diagrams.md) |
 | 「只读核对这份保存的 Altium 工程，按页列出器件数。」 | 工程成员、保存态的器件明细和无法解析的文件。若还需要未保存的编辑内容，再申请现场读取。 |
 | 「按同系列图纸扩展弯针连接器，核对符号、封装和插合 STEP。」 | 复用同类符号与共用尺寸；读回保存的引脚、焊盘、模型关联和 STEP 字节；装配净空按模型与实物证据分别判定。 |
 | 「审这路 ADC 前端，把需要验证的条件和资料页写出来。」 | 与器件和工况对应的规则、文档版次、物理页或印刷页，以及待计算或待测的项目。 |

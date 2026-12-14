@@ -141,6 +141,9 @@ def content_findings(content: bytes):
     if "\x00" in source:
         yield 0, "binary-or-unsupported-text-encoding"
         return
+    if re.search(r'<script\s+type="application/json"\s+id="data">\s*\{"topics":', source):
+        yield 0, "generated-workbench-with-local-data"
+        return
     for number, line in enumerate(source.splitlines(), 1):
         for name, pattern in PATTERNS.items():
             if pattern.search(line):
