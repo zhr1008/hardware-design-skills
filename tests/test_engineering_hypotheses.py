@@ -147,7 +147,16 @@ import json,sys,hashlib
 from pathlib import Path
 sys.path.insert(0,sys.argv[1])
 import evidence_intake as intake, practice_search as search
-here=Path(sys.argv[2])
+physical=Path(sys.argv[2])
+(physical/'subdir').mkdir()
+here=physical/'subdir'/'..'
+assert intake.knowledge.library_path(here,'review.json')==physical.resolve()/'review.json'
+for invalid in ('../outside.json',str(physical.resolve()/'elsewhere')):
+    try:
+        intake.knowledge.library_path(here,invalid)
+    except ValueError:
+        continue
+    raise AssertionError('accepted a non-local knowledge path')
 intake.CATALOGUE=here/'review.json'
 pages=['Op amp probe ground lead','Probe capacitance loading measurement']
 source=b'opaque bytes for reopening contract only'

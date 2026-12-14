@@ -52,6 +52,8 @@ def terms_for(values):
 
 
 def library_path(root, name):
+    # Resolve both sides. Windows may expand a short TEMP alias only on the child.
+    root = Path(root).resolve()
     relative = Path(name)
     if relative.anchor or ".." in relative.parts:
         raise ValueError("资料路径须相对于本机知识库目录")
