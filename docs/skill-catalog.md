@@ -1,55 +1,65 @@
-# 技能目录与交接关系
+# 48 项技能目录与交接关系
 
-本表覆盖公开包中的 48 个技能。每项都可以单独调用。整板任务用 [hardware-solution](../skills/hardware-solution/SKILL.md) 保持系统接口一致，用 [manage-pcba-program](../skills/manage-pcba-program/SKILL.md) 记录 PCBA 阶段状态，实际产物由对应专项完成。
+[工程总图](../README.md#架构与分工) · [模块图解](architecture-guide.md) · [工作流程](workflows/README.md) · [运行依赖](backends.md)
 
-输入应绑定目标工件、工程版次和所需证据。交付时记录来源、工况、核对结果、缺项和停点。现场、写入、设备及外发操作按动作和参数核对授权。软件、SDK、MCP、CLI 和设备由使用环境按需提供。仿真按目标求解器和实际模型接入，归电路设计和复核流程。 [权限门禁](../skills/hardware/references/permission-gates.md) · [运行依赖](backends.md)
+按交付物挑选入口。需要单项结果时直接打开技能名所链接的 `SKILL.md`。整板设计由 `$hardware` 协调，不需要逐个加载下表。正式交接先固定版次与变体，然后只传受影响的要求、证据和允许改动。
+
+[决策与协作 5](#路由需求与阶段协作) · [设计与审查 5](#电路图电气设计与综合审查) · [EDA 与器件库 6](#原生-eda元件库与-pcb) · [选型与 BOM 4](#器件datasheet-与-bom) · [结构与制造 4](#机械结构制造与采购交接) · [固件设计 3](#固件设计工具链选择与协作) · [构建 6](#构建) · [烧录 5](#烧录) · [调试 4](#固件与实时故障调试) · [仪器与总线 6](#台架协议与测量)
+
+| 容易选错的任务 | 入口和停止条件 |
+| --- | --- |
+| 画示意图、画原生图、只做版面整理 | 已知接线画图用 `draw-schemdraw-circuit`。电气设计用 `design-and-review-circuit`。整理用 `schematic-humanizer` 并比对重排前后的引脚网络。 |
+| 审 AD 原理图或 PCB、做全板结论 | 两个 `altium-*-review` 负责各自源件，`hardware-design-review` 汇总同版证据。平台执行交已配置的适配器。 |
+| 查一颗料、核二供、建原生库 | 查询和供货证据由 `component-sourcing` 提供。资格由 `qualify-pcba-sourcing` 核定。`altium-library` 接收原厂图与核过的资产。 |
+| 从 BOM 入档、出包、发给工厂 | `bom-material-archive` 交档案，`release-pcba-fabrication` 交冻结清单。只有获准的外部操作才进入 `operate-jlcpcb-order` 或 `fictiv`。 |
+| 读现有波形、运行现场试验 | 已有记录直接交对应协议或仪器专项。硬件动作另行核定设备、通道、幅值与停止条件。 |
 
 ## 路由、需求与阶段协作
 
 | 技能 | 用途 | 输入与交付终点 | 交给谁或从谁接收 |
 | --- | --- | --- | --- |
-| [`hardware`](../skills/hardware/SKILL.md) | 主持规划、设计、改版和审查 | 从用户要求和工件建立可测目标，先查本地依据，再比较方案或评估工程 | 带着依据和判据调用专项，读回证据、处理反例并在目标停点交付 |
-| [`plan-electronic-product`](../skills/plan-electronic-product/SKILL.md) | 把产品想法和行为描述转成工程要求 | 接收目标、使用场景及商业和机械约束，交付 `product-brief.yaml` 与 `architecture.md` | 从参考库取适用资料，把供电、引脚、行为和可测条件交给系统、电路及固件设计 |
-| [`hardware-project-library`](../skills/hardware-project-library/SKILL.md) | 查找、评估和管理可复用参考工程 | 输入要复用的模块或指定资料，交付带来源、版本、适用边界和验证状态的参考记录 | 为需求、整板、电路和 PCB 提供有出处的基线，变更在派生工程中验证 |
-| [`hardware-solution`](../skills/hardware-solution/SKILL.md) | 统筹整板开发、软硬协同和改版 | 输入需求或既有工程，按目标推进到设计文件、固件与复核记录 | 跨阶段保持供电、引脚、时序与故障接口一致，把实现和验收交给相应站点 |
-| [`manage-pcba-program`](../skills/manage-pcba-program/SKILL.md) | 管理从设计到复核订单的阶段记录 | 输入已有工件、评审、批准和变更，汇总为 `.pcba-workflow/` 阶段记录和下一步 | 接收器件、布局、制造等专项证据，按 `PASS`、`BLOCKED`、`USER_REVIEW` 管理阶段 |
+| [`hardware`](../skills/hardware/SKILL.md) | 协调七种任务与交付深度 | 读目标、原始工件、约束和许可，列出比较方案、需要反证的假设与当前裕量 | 单项可直达专项。正式交接按工况、测点和变体核 `assess`，变更用 `impact` 追溯 |
+| [`plan-electronic-product`](../skills/plan-electronic-product/SKILL.md) | 定义产品要求 | 把场景、商业限制和使用环境写成可测的 `product-brief.yaml`，用 `architecture.md` 说明取舍 | 交 `hardware-solution` 分配接口，保留用户需求的原义及测试条件 |
+| [`hardware-project-library`](../skills/hardware-project-library/SKILL.md) | 检索参考项目和可复用模块 | 按功能、来源、许可和修订筛选，核模块包摘要、目标工况和证据槽 | 返回是否适用和差异清单。缺参数或改变接口时交 `impact` 定位需重验的内容 |
+| [`hardware-solution`](../skills/hardware-solution/SKILL.md) | 协调多板和跨专业接口 | 按需求划分供电、信号、时序、机械和故障边界，将接点落实到板、端口和引脚 | 电路、线束、结构和固件共用同一版接口。冲突回到分配处处理 |
+| [`manage-pcba-program`](../skills/manage-pcba-program/SKILL.md) | 记录阶段、失效项与项目签核 | 按同版工件和核验结果更新 `.pcba-workflow/`，记录 `PASS`、`BLOCKED` 或 `USER_REVIEW` | 从评审接收结论，保留批准来源。阶段状态不自动授予工具操作许可 |
 
 ## 电路图、电气设计与综合审查
 
 | 技能 | 用途 | 输入与交付终点 | 交给谁或从谁接收 |
 | --- | --- | --- | --- |
 | [`draw-schemdraw-circuit`](../skills/draw-schemdraw-circuit/SKILL.md) | 为明确拓扑生成可读电路图 | 输入拓扑、元件和连线要求，通过 Schemdraw 交付 Python 源码和经检查的 SVG 或 PNG | 教程、说明和沟通可在图片结束。需原生 EDA 或仿真时沿用拓扑交给对应流程 |
-| [`design-and-review-circuit`](../skills/design-and-review-circuit/SKILL.md) | 做电气设计、专项审查和授权内更正 | 输入工程要求、原理图或网表，交付器件、连接、计算和工况证据。实现任务交付目标 EDA 的原生源及读回 | 使用 Datasheet 与器件证据，把核对后的脚网和布局约束交给 PCB 与固件。需要波形时通过配置好的求解器验证模型 |
+| [`design-and-review-circuit`](../skills/design-and-review-circuit/SKILL.md) | 选择电路、验证参数并解释反例 | 接收端口行为、可调参数或既定原理图，交付候选网络、模型边界、失败条件与复算结果 | `infer`、`compose`、`realize` 的适用模型和接收负载分别核对。工程交给目标 EDA，样机交台架 |
 | [`schematic-analyzer`](../skills/schematic-analyzer/SKILL.md) | 从原理图提取器件、网络、总线与电源树 | 输入受支持的 KiCad 或 Cadence 工程材料，交付网络、器件角色、层级和覆盖证据 | 为电气审查、BSP 和测试准备结构事实，器件规格交由原厂资料核实 |
 | [`schematic-humanizer`](../skills/schematic-humanizer/SKILL.md) | 重排原理图，让功能分组和局部连线可读 | 以原生图和已记录脚网为基线，交付重排结果、视觉检查和连接对比 | 电气内容沿用电路设计结论，结果可作为 PCB 分组依据。实际编辑使用选定 EDA 适配器 |
-| [`hardware-design-review`](../skills/hardware-design-review/SKILL.md) | 综合评审、冻结判定和板级故障分析 | 对齐同版电路、PCB、BOM、固件、仿真与实测，交付 `Go`、`Hold` 或 `No-Go` 与关闭证据 | 接收各专题的发现，按根因把问题退回电路、布局、器件或固件。冻结结果供发布流程使用 |
+| [`hardware-design-review`](../skills/hardware-design-review/SKILL.md) | 独立复核与故障定位 | 对齐同版电路、布局、料件、固件和实测，给出 Go / Hold / No-Go 建议和仍缺的证据 | 把反例交回源头专项。量测按真实单位、工况及校准情况送入 `bench-check` |
 
 ## 原生 EDA、元件库与 PCB
 
 | 技能 | 用途 | 输入与交付终点 | 交给谁或从谁接收 |
 | --- | --- | --- | --- |
-| [`altium-library`](../skills/altium-library/SKILL.md) | 制作和验证 Altium 符号及封装 | 输入原厂数据手册、机械图、现有库和目标尺寸，交付 `.SchLib`、`.PcbLib` 或用保存副本取得的校验记录 | 核对引脚、焊盘、3D 与机械证据。可按任务接入独立离线库 MCP 或 `altium-monkey` |
-| [`altium-schematic-review`](../skills/altium-schematic-review/SKILL.md) | 审查保存的 Altium 原理图与项目成员 | 输入 `.SchDoc` 或 `.PrjPcb`，列成员、脚网、封装引用和候选问题，按 Datasheet 判读缺口 | 批查与静态解析优先。需要当前会话证据时按门禁接入，电气修复交给电路专项 |
-| [`altium-pcb-review`](../skills/altium-pcb-review/SKILL.md) | 只读核对 Altium 板级连接、规则和 DFM | 输入保存版 `.PcbDoc` 或获准现场板及报告，交付定位到层、网络、器件或规则的发现与复核路径 | 可用原理图批查补上下文。实际板级修复进入 `pcb-layout-review` 后按新版本读回 |
+| [`altium-library`](../skills/altium-library/SKILL.md) | 管理原生库、配套模型及接线符号 | 给完整型号、尺寸图和受控副本，核真实引脚、焊盘、中文字段、库索引及嵌入 STEP | 交付候选库及旧件保留证据。换壳色、几何与板上实例分别复查 |
+| [`altium-schematic-review`](../skills/altium-schematic-review/SKILL.md) | 从保存的 AD 工程追踪电路 | 先核工程成员，再按页、位号、UID 和网络读符号、封装与跨页引用 | 缺编译关系时列缺项。要查未保存状态先取得所需的定向读取许可 |
+| [`altium-pcb-review`](../skills/altium-pcb-review/SKILL.md) | 只读定位板级风险 | 从 `.PcbDoc` 核对象、层叠、规则和制造风险。模型问题追到实际位号、Body 及来源 | 库件问题交 `altium-library`，板上放置和几何问题交布局专项，最终导出件独立复验 |
 | [`easyeda-agent`](../skills/easyeda-agent/SKILL.md) | 编辑嘉立创 EDA 专业版原理图和 PCB | 输入需求、真实器件数据与工程，通过兼容的 EasyEDA CLI、daemon 与连接器交付已保存文档及连接、几何、DRC 证据 | 跨阶段约束来自电路设计和选型。完整项目按 `hardware-solution` 向 PCB、固件及制造交接 |
 | [`autodesign`](../skills/autodesign/SKILL.md) | 按用户请求运行获准的 EDA 设计会话 | 输入目标平台、要求、授权和原生工件，核对当前工具后按实际支持的步骤推进并复核持久化结果 | 先由 `hardware-solution` 定位阶段，使用目标 EDA 的专项和已配置宿主工具完成动作 |
-| [`pcb-layout-review`](../skills/pcb-layout-review/SKILL.md) | 审查、收尾或迁移 PCB 布局布线，也可承接新板实现 | 输入已验证脚网、封装、板框、机械与制造约束，交付原生板或布局问题表，附连通、几何和规则证据 | 接收电路与器件封装映射。回流引脚和电源变更，通过冻结检查后交制造发布 |
+| [`pcb-layout-review`](../skills/pcb-layout-review/SKILL.md) | 布局、布线、迁移与审查 | 输入引脚网表、封装、板框、禁区、叠层和关键网预算，交原生板或定位到对象的问题清单 | 检查连接、几何和回流。明确原生 DRC 的覆盖范围，板框和接口改动回传系统设计 |
 
 ## 器件、Datasheet 与 BOM
 
 | 技能 | 用途 | 输入与交付终点 | 交给谁或从谁接收 |
 | --- | --- | --- | --- |
-| [`component-sourcing`](../skills/component-sourcing/SKILL.md) | 查型号、从标准库筛选阻容、核采购字段，按需求导出 AD 表 | 输入精确 C 号、MPN、规格、可选的本地索引或经核对 JSON，按任务交付参数、短名单、批查结果或 HTML/XLSX | 缺项按需要查国内商品页、原厂或渠道。已核验证据供电路设计、BOM 或资格流程使用 |
+| [`component-sourcing`](../skills/component-sourcing/SKILL.md) | 查准料、筛候选、核渠道 | 接收确切 C 号、完整 MPN 或约束。查库存与数量价，必要时从已核 JSON 导出 AD 表 | 标准库、品牌、身份、配套件与同池用量分别核实。换脚或改变工况交电路和建库重验 |
 | [`ee-datasheet-master`](../skills/ee-datasheet-master/SKILL.md) | 从原厂 PDF 取得可追溯的参数和脚位证据 | 入参为精确型号、Datasheet 与问题，输出版本、页码、单位、工况和 min/typ/max | 为电路和固件参数、符号与封装核验、器件资格提供依据。使用可用 PDF 读取路径 |
-| [`bom-material-archive`](../skills/bom-material-archive/SKILL.md) | 将 BOM 映射为本地物料档案 | 输入 CSV/XLSX、目标表头和已核对料号，交付保留位号、数量、分组、层级的 CSV 及读回结果 | 采购字段来自 `component-sourcing` 的商品证据。资格判定和制造出包由对应专项处理 |
-| [`qualify-pcba-sourcing`](../skills/qualify-pcba-sourcing/SKILL.md) | 按位号核实器件和替代料适用性 | 输入原理图、PCB、BOM、原厂依据和产量，交付逐位号的资格结论和 `sourcing-lock.csv` | 汇合精确身份、封装、脚位、库存和装配证据，把已确定的料件与未决项交给冻结和制造 |
+| [`bom-material-archive`](../skills/bom-material-archive/SKILL.md) | 将 BOM 转为可核对的档案 | 核模板、文字单位、前导零、位号、数量和层级，输出物料档案 CSV 并按独立清单核批次 | 含板与不含板两表应在共同明细上一致。替换物料交采购锁，贴装按同版制造 BOM 复核 |
+| [`qualify-pcba-sourcing`](../skills/qualify-pcba-sourcing/SKILL.md) | 冻结采购资格和时效 | 核同版位号、生产变体、技术保证值、封装、生命周期、库存池和订购数量，交 `sourcing-lock.csv` | 报价和库存证据分别到期。装配变更、工厂变化和替换资格沿受影响变体回查 |
 
 ## 机械结构、制造与采购交接
 
 | 技能 | 用途 | 输入与交付终点 | 交给谁或从谁接收 |
 | --- | --- | --- | --- |
 | [`lab-hardware-cad`](../skills/lab-hardware-cad/SKILL.md) | 用参数化模型设计夹具、支架、适配件和实验硬件 | 输入标准件接口、厂家尺寸和工艺约束，通过可用 CAD 环境交付源码、STEP 及适用的 STL/DXF | 向板级布局提供装配约束。拟制造的机械件按授权交给对应供应商流程 |
-| [`release-pcba-fabrication`](../skills/release-pcba-fabrication/SKILL.md) | 汇总一份同版 PCB/PCBA 制造包 | 输入冻结的源、审核结论、BOM、布置和参数，交付 Gerber、钻孔、BOM/CPL、图纸及哈希清单 | 接收器件资格、布局和固件版次。出包后向供应商提交按独立授权办理 |
+| [`release-pcba-fabrication`](../skills/release-pcba-fabrication/SKILL.md) | 冻结同一版 PCB 或 PCBA 包 | 按目标核 Gerber、钻孔、制造 BOM、CPL、DNP 及装配清单，保存 `release-manifest.json` 和哈希 | 独立 CAM、装配方向和工艺条件分别核验。需上传或下单时再交供应商专项 |
 | [`operate-jlcpcb-order`](../skills/operate-jlcpcb-order/SKILL.md) | 核对嘉立创 PCB/PCBA 报价、装配预览和用户授权的订单动作 | 输入冻结包、采购资格和工艺选项，输出导入/贴装校验、报价或对应订单记录 | 以制造清单为输入。报价、布置、价格和付款环节分别核对现场条件及授权 |
 | [`fictiv`](../skills/fictiv/SKILL.md) | 通过已授权供应商会话处理机械件报价、DFM 和订单 | 输入适用 CAD、材料、精度、工艺及数量，运行本地预检并按权限交付 DFM 反馈、报价或订单证据 | 接收机械设计的经过核对的模型与图纸。上传、结算等动作走 [权限门禁](../skills/hardware/references/permission-gates.md) |
 
@@ -57,7 +67,7 @@
 
 | 技能 | 用途 | 输入与交付终点 | 交给谁或从谁接收 |
 | --- | --- | --- | --- |
-| [`embedded-firmware-design`](../skills/embedded-firmware-design/SKILL.md) | 实现或修正 MCU 驱动、BSP 与状态机 | 输入板级原理图、芯片、SDK、引脚与时序合同，交付源码和指定构建结果 | 把工件交单次构建或联调，同时把板级接口变更回传电路与 PCB |
+| [`embedded-firmware-design`](../skills/embedded-firmware-design/SKILL.md) | 实现与板级条件匹配的固件 | 核真实引脚、外设复用、复位、默认电平、采样与时序要求，实现 BSP、驱动和状态机 | 指定构建目标并交镜像证据，改脚或改采样配置时通知电路、PCB 和台架 |
 | [`embed-ai-tool`](../skills/embed-ai-tool/SKILL.md) | 判断嵌入式工程的实际工具链入口 | 检查项目标志、真实目标、SDK 及环境，交付合适的构建、烧录、调试或采集路径 | 单次任务直接选专项，多步骤用 `workflow` 预览。镜像以摘要和地址布局交接 |
 | [`workflow`](../skills/workflow/SKILL.md) | 组织明确请求的构建、烧录、监控和调试步骤 | 输入工程、目标板、镜像、探针或端口，随包脚本只交付离线步骤预览、缺项和只读工件信息 | 实际动作由各构建、烧录、调试或采集技能配相应运行工具执行，每步读回后决定是否继续 |
 
@@ -102,4 +112,4 @@
 | [`can-debug`](../skills/can-debug/SKILL.md) | 分析 CAN/CAN FD 帧并进行获准的监听或发送 | 输入抓包、通道、速率、时间和 DBC，交付帧、周期、错误和未核位域 | 对照硬件接口与固件驱动合同。发送和模式变更单独核对授权 |
 | [`modbus-debug`](../skills/modbus-debug/SKILL.md) | 解析 Modbus RTU/TCP 请求和字段映射 | 输入抓包、站号和寄存器手册，交付地址、功能码、异常、端序和缩放证据 | 保存抓包可离线解读。现场读写按实际站点、寄存器和用户许可执行 |
 | [`logic-analyzer`](../skills/logic-analyzer/SKILL.md) | 分析数字捕获，按需采集与协议解码 | 输入捕获、通道、电平、采样与触发，交付原始捕获、解码覆盖和时序结果 | 给电路或固件故障分析提供相对时间证据。现场使用已配置的分析仪与软件 |
-| [`visa-debug`](../skills/visa-debug/SKILL.md) | 对照仪器手册读取、分析 SCPI 与波形数据 | 输入已有波形，或确认 VISA 后端、资源、通道和允许命令，交付原始记录、仪器身份及采样条件 | 把量程、探头、单位和波形交给电气验收。输出、触发和配置变更按权限处理 |
+| [`visa-debug`](../skills/visa-debug/SKILL.md) | 读回仪器与波形证据 | 核对仪器、探头、量程和采样配置，保留原始数据及适用的单位换算 | 缺少前导参数时保留未校准状态。由评审核物理限值，配置变化和输出动作另取许可 |

@@ -1,0 +1,18 @@
+{
+  "schema": "hardware-probe-v1",
+  "excitation": "电流有效值",
+  "response": "稳态温差",
+  "x_unit": "A",
+  "y_unit": "K",
+  "control": "固定接触、风量、安装和环境，达到同一稳定判据后读数",
+  "range": [0.1, 1.5],
+  "points": [
+    {"x": 0.25, "y": 2.3125, "u": 0.03},
+    {"x": 0.50, "y": 3.25, "u": 0.03},
+    {"x": 1.00, "y": 7.0, "u": 0.03}
+  ],
+  "quantities": {
+    "R": {"value": 200, "unit": "mΩ"},
+    "theta": {"value": 25, "unit": "K/W"}
+  }
+}

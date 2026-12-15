@@ -4,14 +4,14 @@
 
 | 随包技能 | 来源 |
 | --- | --- |
-| `component-sourcing` | [Component Sourcing MCP](https://github.com/zhr1008/component-sourcing-mcp/tree/b537c4a7c8c2f342e5b90ff4012890f3a2fea943/skills/component-sourcing)，MIT。随包技能与 v0.8.0-rc.7 的接入约定对应。 |
+| `component-sourcing` | [Component Sourcing MCP](https://github.com/zhr1008/component-sourcing-mcp/tree/b61bc62922cd54b8fd39da97252d01ff3a448441/skills/component-sourcing)，MIT。随包技能的 18 个共享文件对应器件仓提交 `b61bc62`，另保留许可证。服务进程需单独配置。 |
 | `plan-electronic-product`、`design-and-review-circuit`、`schematic-humanizer`、`pcb-layout-review`、`qualify-pcba-sourcing`、`manage-pcba-program`、`release-pcba-fabrication`、`operate-jlcpcb-order` | [Keitark/pcba-design-skills](https://github.com/Keitark/pcba-design-skills)，MIT，本地整合版保留许可证。 |
 | `ee-datasheet-master`、`schematic-analyzer` | [Seeed Studio AI Skills](https://github.com/Seeed-Studio/ai-skills/tree/32a1f21b834bcb08bd273e155d70257dd3d5dbef)，MIT。 |
 | `altium-library`、`altium-schematic-review` | 保留 ScottJeong 原版权与 MIT 许可，包含公开版的离线工作流调整。 |
 | `easyeda-agent` | [zhoushoujianwork/easyeda-agent v1.17.0](https://github.com/zhoushoujianwork/easyeda-agent/releases/tag/v1.17.0)，随技能的 MIT 许可与随包范围见其目录。编辑器扩展按上游安装。 |
 | `fictiv`、`lab-hardware-cad` | [K-Dense Scientific Agent Skills](https://github.com/K-Dense-AI/scientific-agent-skills)，MIT，保留技能来源信息。 |
 
-README 架构图中的线性图标来自 [Lucide](https://lucide.dev/license)。
+README 架构图使用 [Lucide](https://lucide.dev/license) 图标。图标版本为 `lucide-static` 1.91.0，保留 [ISC 与 Feather MIT 许可声明](docs/architecture/LICENSE-Lucide.txt)。
 
 硬件审查规则附书目、版次和来源定位。教材、标准、厂商资料及其原文和本机索引按各来源许可管理。
 

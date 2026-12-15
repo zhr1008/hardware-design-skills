@@ -46,10 +46,14 @@ python scripts/hardware_tool.py wiring-label-check labels.json --drawing drawing
 | 子命令 | 执行与停点 |
 | --- | --- |
 | `ad-saved` | 只读已保存文件。项目调用按工程成员批查，可按文件和位号收窄，默认简要报告，`--json` 输出结构化明细。报告缺失、越界及无法解析的成员。保存态证据用于结构盘点，原生编译、ERC、DRC 和活动编辑态分别按各自入口处理。 |
+| `wiring-label-check` | 核对导线编号、属性、标签几何外框和基线差异。对照原生工件时给出 `--drawing` 和同版快照。裁线资格另核空端方案。 |
+| `library-link-check` | 对照原理图库与封装库，核实引脚至焊盘的实际映射。独立 STEP 与颜色要求按交付范围另传。 |
+| `board-step-check` | 按位号读回 PCB 的模型和覆盖色。清点目标后再核整板导出，视口外观需独立确认。 |
 | `kicad-report-check` | 只读已有 KiCad ERC/DRC JSON。识别报告类型，核对问题、排除和覆盖范围。 |
 | `kicad-native-check` | 在新建隔离目录运行保存态 ERC/DRC，保留原文件、配置、报告和执行证据。`--plan` 先查看直接输入和输出范围，执行时由 [KiCad 专项](../../pcb-layout-review/references/kicad-native-checks.md) 解析库表和工程依赖。 |
 | `spice-run` | 使用 [SPICE 专项](../../design-and-review-circuit/references/spice-readback.md) 在新建隔离目录运行用户指定的已核对网表和模型，按约定量测限值输出证据。 |
 | `bom-archive` | 预检返回缺项与冲突。指定 `--output` 后由物料档案专项生成 UTF-8 BOM/CRLF CSV 并读回。详见 [BOM 批处理](../../bom-material-archive/references/bom-archive-tool.md)。 |
+| `bom-batch-check` | 用事先给定的清单验收整批物料档案，核对冻结摘要与包含或排除 PCB 的成对输出。 |
 | `selection-export` | 复用 [选型导出器](../../component-sourcing/references/ad-selection-export.md)。可用 `--draft --write-rows draft.json` 从候选保留证据并形成待核对底稿，正式出表使用已核对 JSON。Excel 按显式参数生成。更新已授权的现有表时加 `--replace-output`。 |
 | `sourcing-lock-check` | 核对已有资格表的字段、数量与证据时效。表内证据与本次真实供货查询各按实际记录。 |
 | `assembly-check` | 只读同一冻结版次与装配变体的 BOM 和 CPL。核对双方位号、重复、缺漏及 CPL 的层面、坐标和角度字段。只把已确认的不贴装位号传入 `--exclude`，实际焊盘方向和坐标原点由独立 CAM 或供应商预览复核。 |

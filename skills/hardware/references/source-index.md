@@ -8,7 +8,7 @@
 
 | 入口 | 数据与定位 | 使用方式 |
 | --- | --- | --- |
-| `hardware` 的 [公开审查规则](../assets/review-knowledge/rules.json) | 96 条条件规则，26 个书目 ID，120 个引用。每处 `document_id + pdf_page` 指向编卡时的原件，`printed_page` 为可选印刷页。 | `knowledge.py rules --summary` 后按 `--id` 取规则及来源。公开包含书目、校核状态和可公开入口。 |
+| `hardware` 的 [公开审查规则](../assets/review-knowledge/rules.json) | 98 条条件规则，29 个书目 ID，123 条证据引用。每处 `document_id + pdf_page` 指向编卡时的原件，`printed_page` 为可选印刷页。 | `knowledge.py rules --summary` 后按 `--id` 取规则及来源。公开包含书目、校核状态和可公开入口。 |
 | `hardware` 本机工程资料库 | `assets/engineering-library/manifest.json` 的 `LIB…/DOC…` 文档，`scripts/index.db` 的 PDF 物理页或段落，必要时用受控原件复核。 `page-labels.json` 以原件哈希绑定印刷页。 | [工程资料检索](engineering-knowledge.md) 中的 `find` → `search --doc` → `read`。本机安装的脚本可直接读同目录论证资料，仓库脚本用 `--library` 读取同结构的本机库。 |
 | `hardware-design-review` 本机扩展知识库 | `references/00-evidence-source-governance.md` 的治理、`92-rule-registry-index.md` 的精炼规则、`90-raw-source-catalog.md` 与 `sources/source-manifest.json` 的 `RAW…/PROJECT…` 及行段校验。 | 在已安装且含本机扩展的技能目录运行 `python -X utf8 scripts/query_kb.py "关键词" --scope curated --max-hits 6 --context 2`，按源 ID 缩小结果再读取 `raw` 行段。公开副本的通用 [实测验收](../../hardware-design-review/references/bench-results.md) 也可独立使用。 |
 
